@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TypeHive – Learn Faster. Type Smarter.</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EDF0F5;--panel:#FFFFFF;--ink:#17202E;--dim:#667386;--line:#D3DAE5;--accent:#F2A900;--link:#2740E8;--bad:#D6336C;--on:#17202E;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E1626;--panel:#16233A;--ink:#E6EDF7;--dim:#8394AB;--line:#2A3B57;--link:#8FA0FF;--bad:#FF7AA5;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0E1626;--panel:#16233A;--ink:#E6EDF7;--dim:#8394AB;--line:#2A3B57;--link:#8FA0FF;--bad:#FF7AA5;color-scheme:dark}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:"Spline Sans Mono",ui-monospace,Menlo,Consolas,monospace}
+main{max-width:900px;margin:0 auto;padding:20px 20px 56px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;margin-bottom:30px}
+.brand{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none}
+.brand b{display:block;font-family:Fraunces,Georgia,serif;font-size:1.5rem;line-height:1}
+.brand small{color:var(--dim);font-size:.75rem}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{color:var(--dim);text-decoration:none;padding:7px 12px;border-radius:8px;font-size:.9rem}
+nav a[aria-current="page"]{background:var(--accent);color:var(--on)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+button{font:inherit;color:inherit;cursor:pointer}
+h2{font-family:Fraunces,Georgia,serif;font-weight:600;margin:0 0 14px;font-size:1.35rem}
+.note{color:var(--dim);font-size:.82rem;line-height:1.5;margin:0 0 16px}
+.bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.seg{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:3px}
+.seg button{background:none;border:0;padding:6px 14px;border-radius:6px;color:var(--dim);font-size:.9rem}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--on)}
+.stats{display:flex;gap:20px;font-size:.9rem;color:var(--dim)}
+.stats b{color:var(--ink);font-weight:500;font-size:1.25rem;margin-left:4px}
+#box{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:22px 24px;height:190px;overflow:hidden;cursor:text}
+#box:focus-within{border-color:var(--link)}
+#text{font-size:1.4rem;line-height:2.1rem;word-break:break-word;color:var(--dim);transition:transform .12s}
+#text .ok{color:var(--ink)}#text .bad{color:var(--bad);background:color-mix(in srgb,var(--bad) 16%,transparent);border-radius:2px}
+#text .cur{box-shadow:-2px 0 0 var(--accent)}
+#hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;background:color-mix(in srgb,var(--panel) 90%,transparent);color:var(--dim);font-size:.92rem;pointer-events:none}
+#in{position:absolute;opacity:0;left:0;top:0;width:1px;height:1px}
+.row{display:flex;justify-content:space-between;align-items:center;margin-top:14px;color:var(--dim);font-size:.82rem;gap:12px;flex-wrap:wrap}
+.btn{background:var(--accent);color:var(--on);border:0;border-radius:8px;padding:10px 20px;font-size:.92rem;font-weight:500}
+.ghost{background:none;border:1px solid var(--line);border-radius:8px;padding:7px 14px;font-size:.82rem}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:22px 24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;margin-bottom:22px}
+.grid>div{display:flex;flex-direction:column;gap:4px;color:var(--dim);font-size:.82rem}
+.grid strong{color:var(--ink);font-size:1.8rem;font-weight:500}
+.grid .main strong{font-size:2.8rem;line-height:1}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-bottom:26px}
+.badge{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.badge .ic{font-size:1.8rem;display:block;margin-bottom:6px}
+.badge h3{margin:0 0 4px;font-size:.95rem}.badge p{margin:0 0 10px;font-size:.78rem;color:var(--dim);line-height:1.4}
+.badge.on{border-color:var(--accent)}.badge.off .ic{filter:grayscale(1);opacity:.45}.badge.off h3{color:var(--dim)}
+.prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden}.prog i{display:block;height:100%;background:var(--accent)}
+.badge small{display:block;margin-top:5px;font-size:.72rem;color:var(--dim)}
+.date{color:var(--ink)!important;font-size:.76rem!important;margin:0!important}
+form{display:grid;gap:12px;max-width:460px}
+label{display:grid;gap:5px;font-size:.82rem;color:var(--dim)}
+input,select{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.chk{display:flex;align-items:center;gap:8px}.chk input{width:auto}
+.err{color:var(--bad);font-size:.82rem;margin:0;min-height:1em}
+.prof dl{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:0 0 18px;font-size:.9rem}.prof dt{color:var(--dim)}.prof dd{margin:0}
+svg.chart{width:100%;height:auto;display:block}
+table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}th{color:var(--dim);font-weight:400}
+.top1 td{background:color-mix(in srgb,var(--accent) 24%,transparent)}.top2 td,.top3 td{background:color-mix(in srgb,var(--accent) 10%,transparent)}.me td{font-weight:500}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:16px}.price{font-family:Fraunces,Georgia,serif;font-size:2.2rem;margin:4px 0 10px}.price small{font-size:.9rem;color:var(--dim);font-family:inherit}#v-pro ul{margin:0;padding-left:18px;font-size:.85rem;line-height:1.7}#v-pro h3{margin:0}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <a class="brand" href="#test"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2l12 7v14l-12 7-12-7V9z" fill="var(--accent)"/><path d="M11 12h10M16 12v9" stroke="#17202E" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg><span><b>TypeHive</b><small>Learn Faster. Type Smarter.</small></span></a>
+  <nav aria-label="Main"><a href="#test">Typing Test</a><a href="#badges">Badges</a><a href="#rank">Rankings</a><a href="#pro">Pro</a><a href="#dash">Dashboard</a><a href="#acct" id="navAcct">Login / Register</a></nav>
+</header>
+
+<section class="v" id="v-test">
+  <div id="game">
+    <div class="bar">
+      <div class="seg" id="modes" role="group" aria-label="Test length"><button data-t="30" aria-pressed="false">30s</button><button data-t="60" aria-pressed="true">60s</button><button data-t="120" aria-pressed="false">2 min</button></div>
+      <div class="stats"><span>Time<b id="timer">60</b></span><span>WPM<b id="wpm">0</b></span><span>Accuracy<b id="acc">100%</b></span></div>
+    </div>
+    <div id="box"><div id="text" aria-label="Text to type"></div><div id="hint">Click here and start typing. The timer begins with your first key.</div><input id="in" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Type here"></div>
+    <div class="row"><span>Press Esc to restart with new text.</span><button class="ghost" id="restart">Restart</button></div>
+  </div>
+  <div id="result" class="card" hidden>
+    <h2>Time’s up</h2>
+    <div class="grid"><div class="main"><strong id="rWpm">0</strong>words per minute</div><div><strong id="rAcc">0%</strong>accuracy</div><div><strong id="rChars">0</strong>correct characters</div><div><strong id="rErr">0</strong>mistakes</div></div>
+    <p class="note" id="msg" role="status"></p>
+    <button class="btn" id="again">Try again</button>
+  </div>
+</section>
+
+<section class="v" id="v-badges" hidden>
+  <h2>Badges</h2>
+  <p class="note" id="badgeNote"></p>
+  <div id="badgeBody"></div>
+</section>
+
+<section class="v" id="v-pro" hidden>
+  <h2>TypeHive Pro</h2>
+  <p class="note"><b>Payments aren’t automated yet.</b> No payment server is connected, so this site can’t confirm a payment or switch Pro on. Anything that looks like a status below is labelled with what it really is.</p>
+  <div class="two">
+    <div class="card"><h3>Free</h3><p class="price">₹0</p><ul><li>Typing tests (30s, 1 min, 2 min)</li><li>Skill levels and badges</li><li>XP and daily missions</li><li>Dashboard and progress chart</li><li>Local demo rankings</li></ul><p class="note" style="margin-top:10px">Always available, including after your trial ends.</p></div>
+    <div class="card" style="border-color:var(--accent)"><h3>TypeHive Pro</h3><p class="price">₹49<small> / month</small></p><p class="note">7-day free trial for new accounts. Pay by UPI. No automatic renewal: recurring billing is not set up.</p><p class="note" style="margin:0 0 4px"><b>Planned Pro-only features</b> (not built yet, so nothing is locked today):</p><ul><li>Exam preparation mode with readiness meter</li><li>Downloadable certificates</li><li>Advanced analytics and difficult-character reports</li></ul></div>
+  </div>
+  <div id="proBody"></div>
+</section>
+
+<section class="v" id="v-rank" hidden>
+  <h2>Rankings</h2>
+  <p class="note"><b>Local demo ranking</b></p>
+  <div class="card" style="overflow-x:auto" id="rankBody"></div>
+</section>
+
+<section class="v" id="v-dash" hidden>
+  <h2>Dashboard</h2>
+  <p class="note" id="dashNote"></p>
+  <div id="dashBody"></div>
+</section>
+
+<section class="v" id="v-start" hidden>
+  <h2>Welcome to TypeHive</h2>
+  <p class="note">Tell us about your goals and we’ll set up your dashboard. You can change these later. Hindi typing tests aren’t available yet; your choice is saved for when they are.</p>
+  <form id="start" novalidate>
+    <label>Your level<select name="lvl"><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select></label>
+    <label>Typing language<select name="lang"><option>English</option><option>Hindi</option></select></label>
+    <label>Daily practice target (minutes)<select name="mins"><option>5</option><option selected>15</option><option>30</option><option>60</option></select></label>
+    <label>Target speed (WPM)<input name="wpm" type="number" min="5" max="200" value="40"></label>
+    <label>Career goal<select name="goal"><option>Learn to type</option><option>Government job</option><option>Data entry or office job</option><option>Private sector job</option><option>Just for fun</option></select></label>
+    <label>Target exam (optional)<select name="exam"><option value="">None</option><option>SSC</option><option>Railway</option><option>Banking</option><option>State government</option><option>Court typist</option></select></label>
+    <p class="err" role="alert"></p><button class="btn" type="submit">Create my dashboard</button>
+  </form>
+</section>
+
+<section class="v" id="v-acct" hidden>
+  <div id="guestPane">
+    <h2>Your account</h2>
+    <p class="note">Demo accounts are stored only in this browser. Passwords are salted and hashed, but this is not secure authentication: that needs a real backend, so don’t reuse an important password.</p>
+    <div class="seg" id="tabs" style="display:inline-flex;margin-bottom:16px"><button data-f="reg" aria-pressed="true">Register</button><button data-f="log" aria-pressed="false">Log in</button></div>
+    <form id="reg" novalidate>
+      <label>Full name<input name="name" autocomplete="name"></label>
+      <label>Username<input name="username" autocomplete="username"></label>
+      <label>Email address<input name="email" type="email" autocomplete="email"></label>
+      <label>Password<input name="pw" type="password" autocomplete="new-password"></label>
+      <label>Confirm password<input name="pw2" type="password" autocomplete="new-password"></label>
+      <label>Country<select name="country"><option value="">Select</option><option>India</option><option>United States</option><option>United Kingdom</option><option>Canada</option><option>Australia</option><option>Pakistan</option><option>Bangladesh</option><option>Nepal</option><option>Other</option></select></label>
+      <label>Preferred language<select name="lang"><option value="">Select</option><option>English</option><option>Hindi</option><option>Other</option></select></label>
+      <label class="chk"><input type="checkbox" class="show">Show passwords</label>
+      <p class="err" role="alert"></p><button class="btn" type="submit">Create account</button>
+    </form>
+    <form id="log" novalidate hidden>
+      <label>Email or username<input name="id" autocomplete="username"></label>
+      <label>Password<input name="pw" type="password" autocomplete="current-password"></label>
+      <label class="chk"><input type="checkbox" class="show">Show password</label>
+      <label class="chk"><input type="checkbox" name="rem">Remember me</label>
+      <p class="err" role="alert"></p><button class="btn" type="submit">Log in</button>
+      <button class="ghost" type="button" id="forgot">Forgot password?</button>
+    </form>
+  </div>
+  <div id="mePane" class="prof" hidden>
+    <h2>Profile</h2>
+    <div class="card"><dl id="meList"></dl><p class="note" id="meBadges"></p><a class="ghost" href="#start" style="text-decoration:none;margin-right:8px">Edit goals</a><button class="ghost" id="logout">Log out</button></div>
+    <p class="note" style="margin-top:12px">Demo profile, stored only in this browser.</p>
+  </div>
+</section>
+</main>
+
+<script>
+(function(){
+var $=function(s){return document.querySelector(s)},$$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+function ld(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+var users=ld("th_users",{}),me=null;
+try{me=localStorage.getItem("th_s")||sessionStorage.getItem("th_s")}catch(e){}
+if(me&&!users[me])me=null;
+function results(){return ld("th_r_"+(me||"guest"),[])}
+function hex(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return ("0"+x.toString(16)).slice(-2)}).join("")}
+function hash(pw,salt){if(!window.crypto||!crypto.subtle)return Promise.reject(new Error("no crypto"));var e=new TextEncoder();return crypto.subtle.importKey("raw",e.encode(pw),"PBKDF2",false,["deriveBits"]).then(function(k){return crypto.subtle.deriveBits({name:"PBKDF2",salt:e.encode(salt),iterations:100000,hash:"SHA-256"},k,256)}).then(hex)}
+
+/* ---------- badges ---------- */
+function pick(r,f){for(var i=0;i<r.length;i++)if(f(r[i]))return r[i].t;return null}
+function mx(r,f){return r.reduce(function(m,t){return Math.max(m,f(t))},0)}
+function streak(r,n){var off=new Date().getTimezoneOffset()*6e4,m={};r.forEach(function(t){var d=Math.floor((t.t-off)/864e5);if(!m[d])m[d]=t.t});var ds=Object.keys(m).map(Number).sort(function(a,b){return a-b}),run=0,best=0,when=null;ds.forEach(function(d,i){run=i&&d===ds[i-1]+1?run+1:1;if(run>best)best=run;if(run>=n&&when===null)when=m[d]});return{cur:best,when:when}}
+var B=[];
+[["Beginner",10],["Fast Fingers",20],["Speed Starter",30],["Speed Master",40],["Typing Expert",50],["Pro Typist",60],["Elite Typist",80],["Typing Legend",100]].forEach(function(x){B.push({g:"Typing speed",n:x[0],d:"Reach "+x[1]+" WPM in a test.",i:"⚡",goal:x[1],u:" WPM",cur:function(r){return mx(r,function(t){return t.wpm})},when:function(r){return pick(r,function(t){return t.wpm>=x[1]})}})});
+[["Accurate Starter",90],["Precision Master",95],["Perfect Typist",98],["Accuracy Legend",100]].forEach(function(x){B.push({g:"Accuracy",n:x[0],d:"Finish a test (10+ WPM) with "+x[1]+"% accuracy.",i:"🎯",goal:x[1],u:"%",cur:function(r){return mx(r,function(t){return t.wpm>=10?t.acc:0})},when:function(r){return pick(r,function(t){return t.wpm>=10&&t.acc>=x[1]})}})});
+[["First Test Completed",1],["10 Tests Completed",10],["50 Tests Completed",50],["100 Tests Completed",100]].forEach(function(x){B.push({g:"Consistency",n:x[0],d:"Complete "+x[1]+(x[1]===1?" test.":" tests."),i:"✅",goal:x[1],u:" tests",cur:function(r){return r.length},when:function(r){return r[x[1]-1]?r[x[1]-1].t:null}})});
+[["7-Day Streak",7],["30-Day Streak",30]].forEach(function(x){B.push({g:"Consistency",n:x[0],d:"Take a test on "+x[1]+" days in a row.",i:"🔥",goal:x[1],u:" days",cur:function(r){return streak(r,x[1]).cur},when:function(r){return streak(r,x[1]).when}})});
+function unlocked(r){return B.filter(function(b){return b.when(r)!==null})}
+
+function renderBadges(){
+  var r=results(),body=$("#badgeBody"),g="",wrap;body.textContent="";
+  $("#badgeNote").textContent=(me?"Badges for @"+me+". ":"You’re not logged in, so progress is kept as a guest on this browser. ")+"They unlock automatically from your test results. Daily challenge, ranking and monthly champion badges need a backend to verify results, so they aren’t included yet.";
+  B.forEach(function(b){
+    if(b.g!==g){g=b.g;body.appendChild(el("h2",null,g));wrap=el("div","badges");body.appendChild(wrap)}
+    var w=b.when(r),c=el("div","badge "+(w!==null?"on":"off"));
+    c.appendChild(el("span","ic",b.i));c.appendChild(el("h3",null,b.n));c.appendChild(el("p",null,b.d));
+    if(w!==null){c.appendChild(el("p","date","Earned "+new Date(w).toLocaleDateString()))}
+    else{var cur=Math.min(b.cur(r),b.goal),p=el("div","prog"),i=el("i");i.style.width=Math.round(cur/b.goal*100)+"%";p.appendChild(i);c.appendChild(p);c.appendChild(el("small",null,cur+" / "+b.goal+b.u))}
+    wrap.appendChild(c);
+  });
+}
+
+/* ---------- dashboard ---------- */
+function avg(a,f){return a.length?Math.round(a.reduce(function(s,t){return s+f(t)},0)/a.length):0}
+function renderDash(){
+  var r=results(),body=$("#dashBody"),now=Date.now();body.textContent="";plan(body,r);skillCard(body,r);
+  $("#dashNote").textContent=me?"Showing @"+me+"’s results. Stored in this browser only.":"You’re not logged in. Results are saved as a guest on this browser.";
+  if(!r.length){body.appendChild(el("p","note","No tests yet. Take a test in the Typing Test tab to see your stats."));return}
+  var wk=r.filter(function(t){return now-t.t<6048e5}),mo=r.filter(function(t){return now-t.t<2592e6}),secs=r.reduce(function(s,t){return s+t.dur},0);
+  var S=[["Current WPM",r[r.length-1].wpm],["Best WPM",mx(r,function(t){return t.wpm})],["Average WPM",avg(r,function(t){return t.wpm})],["Average accuracy",avg(r,function(t){return t.acc})+"%"],["Total typing time",Math.round(secs/60)+" min"],["Total tests",r.length],["This week",wk.length+" tests, "+avg(wk,function(t){return t.wpm})+" WPM"],["This month",mo.length+" tests, "+avg(mo,function(t){return t.wpm})+" WPM"],["Badges earned",unlocked(r).length+" / "+B.length]];
+  var gd=el("div","grid");S.forEach(function(s){var d=el("div");d.appendChild(el("strong",null,s[1]));d.appendChild(document.createTextNode(s[0]));gd.appendChild(d)});body.appendChild(gd);
+  var l=r.slice(-30),m=Math.max(20,mx(l,function(t){return t.wpm}))*1.1,W=600,H=170,pts=l.map(function(t,i){return[l.length>1?20+i*(W-40)/(l.length-1):W/2,H-20-t.wpm/m*(H-40)]});
+  var c=el("div","card");c.appendChild(el("h2",null,"WPM over your last "+l.length+" tests"));
+  var s='<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Line chart of WPM per test"><line x1="20" y1="'+(H-20)+'" x2="'+(W-20)+'" y2="'+(H-20)+'" stroke="var(--line)"/>';
+  if(pts.length>1)s+='<polyline fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round" points="'+pts.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1)}).join(" ")+'"/>';
+  pts.forEach(function(p,i){s+='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="4" fill="var(--accent)"><title>'+l[i].wpm+' WPM</title></circle>'});
+  c.insertAdjacentHTML("beforeend",s+"</svg>");body.appendChild(c);
+  body.appendChild(el("p","note","Leaderboard rank, exam targets and verified rankings need a backend and are not available yet.")).style.marginTop="14px";
+}
+
+/* ---------- account ---------- */
+function updateNav(){$("#navAcct").textContent=me?"@"+me:"Login / Register"}
+function setErr(f,m){f.querySelector(".err").textContent=m||""}
+function login(u,rem,dest){me=u;try{localStorage.removeItem("th_s");sessionStorage.removeItem("th_s");(rem?localStorage:sessionStorage).setItem("th_s",u)}catch(e){}updateNav();var d=dest||"#acct";if(location.hash===d)route();else location.hash=d}
+function renderAcct(){
+  $("#guestPane").hidden=!!me;$("#mePane").hidden=!me;if(!me)return;
+  var u=users[me],l=$("#meList");l.textContent="";
+  [["Name",u.name],["Username","@"+u.username],["Email",u.email],["Country",u.country],["Language",u.lang],["Joined",new Date(u.created).toLocaleDateString()],["Tests taken",results().length]].forEach(function(x){l.appendChild(el("dt",null,x[0]));l.appendChild(el("dd",null,String(x[1])))});
+  var ub=unlocked(results());$("#meBadges").textContent=ub.length?"Earned badges: "+ub.map(function(b){return b.i+" "+b.n}).join(", "):"No badges earned yet.";
+}
+$$("#tabs button").forEach(function(b){b.addEventListener("click",function(){$$("#tabs button").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});$("#reg").hidden=b.dataset.f!=="reg";$("#log").hidden=b.dataset.f!=="log"})});
+$$(".show").forEach(function(c){c.addEventListener("change",function(){$$("#"+c.form.id+" input[type=password],#"+c.form.id+" input[data-p]").forEach(function(i){i.type=c.checked?"text":"password";i.setAttribute("data-p","1")})})});
+$("#reg").addEventListener("submit",function(e){
+  e.preventDefault();var f=e.target,g=function(n){return f.elements[n].value.trim()},u=g("username"),k=u.toLowerCase(),pw=f.elements.pw.value,em=g("email").toLowerCase();
+  if(!g("name"))return setErr(f,"Enter your full name.");
+  if(!/^[a-z0-9_]{3,20}$/i.test(u))return setErr(f,"Username must be 3–20 letters, numbers or underscores.");
+  if(users[k])return setErr(f,"That username is taken.");
+  if(!/^\S+@\S+\.\S+$/.test(em))return setErr(f,"Enter a valid email address.");
+  if(Object.keys(users).some(function(x){return users[x].email===em}))return setErr(f,"That email is already registered.");
+  if(pw.length<8)return setErr(f,"Password must be at least 8 characters.");
+  if(pw!==f.elements.pw2.value)return setErr(f,"Passwords don’t match.");
+  if(!g("country")||!g("lang"))return setErr(f,"Choose your country and language.");
+  setErr(f,"");var salt=hex(crypto.getRandomValues(new Uint8Array(16)));
+  hash(pw,salt).then(function(h){users[k]={name:g("name"),username:u,email:em,country:g("country"),lang:g("lang"),salt:salt,hash:h,created:Date.now()};sv("th_users",users);sv("th_r_"+k,ld("th_r_guest",[]));sv("th_x_"+k,ld("th_x_guest",{xp:0,day:"",ids:[]}));try{localStorage.removeItem("th_x_guest")}catch(x){}try{localStorage.removeItem("th_r_guest")}catch(x){}f.reset();login(k,true,"#start")}).catch(function(){setErr(f,"Couldn’t create the account in this browser.")});
+});
+$("#log").addEventListener("submit",function(e){
+  e.preventDefault();var f=e.target,id=f.elements.id.value.trim().toLowerCase(),k=users[id]?id:Object.keys(users).filter(function(x){return users[x].email===id})[0],u=users[k];
+  if(!u)return setErr(f,"No account matches that email or username.");
+  hash(f.elements.pw.value,u.salt).then(function(h){if(h!==u.hash)return setErr(f,"Incorrect password.");setErr(f,"");var rem=f.elements.rem.checked;f.reset();login(k,rem,u.prefs?"#dash":"#start")}).catch(function(){setErr(f,"Couldn’t check the password in this browser.")});
+});
+$("#forgot").addEventListener("click",function(){setErr($("#log"),"Password reset needs a backend that can send email. It isn’t available in this demo.")});
+$("#logout").addEventListener("click",function(){me=null;try{localStorage.removeItem("th_s");sessionStorage.removeItem("th_s")}catch(e){}updateNav();route()});
+
+/* ---------- Pro subscription (no backend yet) ---------- */
+/* Backend contract, not connected: GET /api/subscription returns {status, expiresAt, payments[]} from server records that only a payment-provider webhook can change. The browser must never decide Pro status, so no Pro flag is stored or read here. */
+var UPI="7697669949@upi",PRICE=49,armed=false,flash="";
+function fd(t){return new Date(t).toLocaleDateString()}
+function renderPro(){
+  var b=$("#proBody"),f0=flash;flash="";b.textContent="";
+  function card(t){var c=el("div","card");c.style.marginBottom="16px";c.appendChild(el("h2",null,t));b.appendChild(c);return c}
+  function pl(c,a,v){var t=el("p","note",a+": "+v);t.style.margin="0 0 6px";c.appendChild(t)}
+  function btn(c,cls,t,fn){var x=el("button",cls,t);x.type="button";x.style.marginRight="8px";x.addEventListener("click",fn);c.appendChild(x);return x}
+  if(f0)b.appendChild(el("p","note",f0));
+  if(!me){var c0=card("Start your free trial");c0.appendChild(el("p","note","Log in or register to start your 7-day free trial."));var a0=el("a","btn","Log in or register");a0.href="#acct";a0.style.cssText="display:inline-block;text-decoration:none";c0.appendChild(a0);return}
+  var s=users[me].created,e=s+7*864e5,left=Math.max(0,Math.ceil((e-Date.now())/864e5)),pk="th_p_"+me,P=ld(pk,[]),pend=P.filter(function(x){return x.s==="Pending verification"}).length;
+  var tc=card("Free trial (demo)");
+  pl(tc,"Trial started",fd(s));pl(tc,"Trial expires",fd(e));pl(tc,"Remaining",left?left+(left===1?" day":" days"):"trial ended");
+  tc.appendChild(el("p","note",(left?"":"Your trial has ended. Free features stay available. To get Pro, pay ₹"+PRICE+" by UPI below. ")+"This trial is worked out in your browser from your sign-up date. It isn’t enforced, and can’t be until a server tracks it."));
+  var sc=card("Subscription");
+  pl(sc,"Plan","TypeHive Pro, ₹"+PRICE+" per month");pl(sc,"Status","Not active. No verified payment on record.");
+  pl(sc,"Payment status",pend?pend+" submitted, waiting for verification (not confirmed)":"no payment submitted");pl(sc,"Subscription expiry","none");pl(sc,"Billing","no automatic renewal");
+  var row=el("div");row.style.marginTop="12px";sc.appendChild(row);
+  var pc=card("Pay ₹"+PRICE+" by UPI"),hc=card("Payment history");
+  btn(row,"btn","Upgrade to Pro",function(){pc.scrollIntoView()});
+  btn(row,"ghost","Manage subscription",function(){hc.scrollIntoView()});
+  var cb=btn(row,"ghost","Cancel subscription",function(){
+    if(!pend){flash="You have no active subscription. Nothing is billed automatically, so there is nothing to cancel.";renderPro();return}
+    if(!armed){armed=true;cb.textContent="Click again to confirm";return}
+    armed=false;sv(pk,P.filter(function(x){return x.s!=="Pending verification"}));flash="Pending submissions removed. Nothing is billed automatically.";renderPro()});
+  armed=false;
+  pl(pc,"Amount","₹"+PRICE+" (INR)");pl(pc,"UPI ID",UPI);
+  pc.insertAdjacentHTML("beforeend",'<p class="note">Open your UPI app, pay to this ID and put your username in the note. Check the payee name before paying. Enter your UPI PIN only inside your UPI app, never on this site.</p><a class="ghost" style="text-decoration:none;display:inline-block;margin-right:8px" href="upi://pay?pa='+encodeURIComponent(UPI)+'&pn=TypeHive&am='+PRICE+'&cu=INR&tn=TypeHive%20Pro">Open UPI app</a><button class="ghost" type="button" id="cpy">Copy UPI ID</button><form id="utrf" novalidate style="margin-top:16px"><label>12-digit UPI reference (UTR) from your payment<input name="utr" inputmode="numeric" maxlength="12"></label><p class="err" role="alert"></p><button class="btn" type="submit">Submit for verification</button></form><p class="note" style="margin-top:12px">Submitting does not activate Pro. A payment counts only after it is verified against the real payment record. For now submissions stay in this browser, so also send your UTR and username to TypeHive support.</p>');
+  $("#cpy").addEventListener("click",function(){var m=$("#cpy");try{navigator.clipboard.writeText(UPI).then(function(){m.textContent="Copied"},function(){m.textContent="Copy failed"})}catch(x){m.textContent="Copy failed"}});
+  $("#utrf").addEventListener("submit",function(ev){ev.preventDefault();var f=ev.target,v=f.elements.utr.value.trim(),er=f.querySelector(".err");
+    if(!/^\d{12}$/.test(v)){er.textContent="Enter the 12-digit reference number from your UPI app.";return}
+    if(P.some(function(x){return x.ref===v})){er.textContent="That reference is already listed.";return}
+    P.push({ref:v,t:Date.now(),s:"Pending verification"});sv(pk,P);flash="Reference saved as pending. Pro is not active until the payment is verified.";renderPro()});
+  if(!P.length)hc.appendChild(el("p","note","No payments yet."));
+  else{var tb=el("table"),hd=el("tr");["Date","Reference","Amount","Status"].forEach(function(h){hd.appendChild(el("th",null,h))});tb.appendChild(hd);
+    P.slice().reverse().forEach(function(x){var tr=el("tr");[fd(x.t),x.ref,"₹"+PRICE,x.s+" (local, unverified)"].forEach(function(v){tr.appendChild(el("td",null,v))});tb.appendChild(tr)});
+    var w=el("div");w.style.overflowX="auto";w.appendChild(tb);hc.appendChild(w)}
+}
+
+/* ---------- skill levels & ranking ---------- */
+/* Net WPM = correct characters / 5 / minutes. Accuracy = correct keystrokes / all keystrokes. Qualifying test = 95%+ accuracy. */
+var SL=[["Beginner",0],["Learner",20],["Intermediate",30],["Advanced",40],["Expert",60],["Master",80],["Elite",100]];
+function qual(r){return mx(r,function(t){return t.acc>=95?t.wpm:0})}
+function slIdx(w){var i=0;SL.forEach(function(s,j){if(w>=s[1])i=j});return i}
+function grade(a){return a>=99?"A+":a>=97?"A":a>=95?"B":a>=90?"C":"D"}
+function hist(r){var best=0,idx=0,h=[];r.forEach(function(t){if(t.acc>=95&&t.wpm>best){best=t.wpm;var i=slIdx(best);if(i>idx){idx=i;h.push({n:SL[i][0],w:best,t:t.t})}}});return h}
+function ranked(){var o=[];Object.keys(users).forEach(function(k){var r=ld("th_r_"+k,[]),q=qual(r);if(q>0)o.push({u:users[k].username,c:users[k].country,w:q,a:avg(r,function(t){return t.acc}),n:r.length})});return o.sort(function(a,b){return b.w-a.w||b.a-a.a||(a.u<b.u?-1:1)})}
+function renderRank(){
+  var rk=ranked(),b=$("#rankBody");b.textContent="";
+  if(!rk.length){b.appendChild(el("p","note","No ranked accounts yet. Register, then finish a test with 95% accuracy to appear here."));return}
+  var tb=el("table"),hd=el("tr");["Rank","Username","WPM","Skill level","Accuracy"].forEach(function(h){hd.appendChild(el("th",null,h))});tb.appendChild(hd);
+  rk.forEach(function(x,i){var tr=el("tr",(i<3?"top"+(i+1)+" ":"")+(me&&x.u.toLowerCase()===me?"me":""));
+    [(i<3?["🥇","🥈","🥉"][i]+" ":"")+(i+1),"@"+x.u,x.w,SL[slIdx(x.w)][0],x.a+"% ("+grade(x.a)+")"].forEach(function(v){tr.appendChild(el("td",null,String(v)))});tb.appendChild(tr)});
+  b.appendChild(tb);
+}
+function skillCard(body,r){
+  var q=qual(r),i=slIdx(q),nx=SL[i+1],c=el("div","card"),rk=ranked(),pos=-1,h=hist(r),p=el("div","prog"),j=el("i"),aa=avg(r,function(t){return t.acc}),own=me&&users[me];
+  rk.forEach(function(x,n){if(me&&x.u.toLowerCase()===me)pos=n});
+  function ln(a,v){var t=el("p","note",a+": "+v);t.style.margin="0 0 6px";c.appendChild(t)}
+  c.style.marginBottom="18px";c.appendChild(el("h2",null,"Skill level: "+SL[i][0]));
+  ln("Best qualifying net WPM",q?q:"none yet. Finish a test with 95% accuracy to set your level");
+  ln("Next level",nx?nx[0]+" at "+nx[1]+" WPM ("+Math.max(0,nx[1]-q)+" WPM to go)":"You’ve reached the top level");
+  j.style.width=(nx?Math.round((q-SL[i][1])/(nx[1]-SL[i][1])*100):100)+"%";p.appendChild(j);p.style.margin="10px 0 16px";c.appendChild(p);
+  ln("Global rank (this browser only)",pos>=0?"#"+(pos+1)+" of "+rk.length+" ranked accounts":me?"unranked until you pass a 95% accuracy test":"log in to be ranked");
+  ln("India rank",pos>=0&&own.country==="India"?"#"+(rk.filter(function(x){return x.c==="India"}).map(function(x){return x.u}).indexOf(own.username)+1)+" of "+rk.filter(function(x){return x.c==="India"}).length:"not applicable");
+  ln("State rank","not available yet (state isn’t collected, and it needs a backend)");
+  ln("Next rank target",pos>0?"beat @"+rk[pos-1].u+" at "+rk[pos-1].w+" WPM":pos===0?"you lead this browser’s ranking":"none");
+  ln("Ranked accounts here",rk.length);
+  ln("Accuracy grade",r.length?aa+"% average, grade "+grade(aa):"no tests yet");
+  ln("Level upgrades",h.length?h.map(function(x){return x.n+" ("+x.w+" WPM, "+new Date(x.t).toLocaleDateString()+")"}).join(", "):"none yet");
+  c.appendChild(el("p","note","Skill level, global rank and accuracy grade are separate measures. Rank never changes your level.")).style.marginTop="10px";
+  body.appendChild(c);
+}
+
+/* ---------- onboarding, XP, missions ---------- */
+$("#start").addEventListener("submit",function(e){e.preventDefault();var f=e.target,w=parseInt(f.elements.wpm.value,10);
+  if(!me)return setErr(f,"Log in or register first.");
+  if(!(w>=5&&w<=200))return setErr(f,"Target speed must be between 5 and 200 WPM.");
+  users[me].prefs={lvl:f.elements.lvl.value,lang:f.elements.lang.value,mins:f.elements.mins.value,wpm:w,goal:f.elements.goal.value,exam:f.elements.exam.value};sv("th_users",users);setErr(f,"");location.hash="#dash"});
+function dstr(d){return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+function today(){return dstr(new Date())}
+function xs(){return ld("th_x_"+(me||"guest"),{xp:0,day:"",ids:[]})}
+function lvl(xp){return Math.floor(Math.sqrt(xp/50))+1}
+function dayRes(r){var k=today();return r.filter(function(t){return dstr(new Date(t.t))===k})}
+var M=[
+ {id:"t3",n:"Complete 3 typing tests",xp:30,goal:3,cur:function(d){return d.length}},
+ {id:"w30",n:"Reach 30 WPM",xp:30,goal:30,cur:function(d){return mx(d,function(t){return t.wpm})}},
+ {id:"a95",n:"Finish a test at 95% accuracy (10+ WPM)",xp:40,goal:95,cur:function(d){return mx(d,function(t){return t.wpm>=10?t.acc:0})}},
+ {id:"m15",n:"Practice for 15 minutes",xp:50,goal:15,cur:function(d){return Math.floor(d.reduce(function(s,t){return s+t.dur},0)/60)}}
+];
+function award(r,prev){
+  var x=xs(),k=today(),d=dayRes(r),last=r[r.length-1],msg=[],gain=0;
+  if(x.day!==k){x.day=k;x.ids=[]}
+  if(last.wpm>=10&&last.acc>=80&&d.length<=10){var g=Math.min(50,Math.round(last.chars/10));gain+=g;msg.push(g+" XP for the test")}
+  if(prev>0&&last.wpm>prev&&last.acc>=90){gain+=25;msg.push("25 XP for a new personal best")}
+  M.forEach(function(m){if(x.ids.indexOf(m.id)<0&&m.cur(d)>=m.goal){x.ids.push(m.id);gain+=m.xp;msg.push("Mission done: "+m.n+" (+"+m.xp+" XP)")}});
+  var l0=lvl(x.xp);x.xp+=gain;if(lvl(x.xp)>l0)msg.push("Level up, you’re now XP level "+lvl(x.xp));
+  sv("th_x_"+(me||"guest"),x);return{gain:gain,msg:msg}
+}
+function plan(body,r){
+  var x=xs(),k=today(),ids=x.day===k?x.ids:[],u=me&&users[me].prefs,L=lvl(x.xp),a=50*(L-1)*(L-1),b=50*L*L,c=el("div","card"),d=dayRes(r),p=el("div","prog"),i=el("i");
+  c.style.marginBottom="18px";c.appendChild(el("h2",null,"XP level "+L+" · "+x.xp+" XP"));
+  i.style.width=Math.round((x.xp-a)/(b-a)*100)+"%";p.appendChild(i);c.appendChild(p);
+  var n=el("p","note",(b-x.xp)+" XP to level "+(L+1)+". Badges earned: "+unlocked(r).length+" of "+B.length+".");n.style.marginTop="8px";c.appendChild(n);
+  c.appendChild(el("p","note",u?"Your plan: "+u.lvl+", "+u.lang+" typing, "+u.mins+" minutes a day, target "+u.wpm+" WPM (best so far: "+mx(r,function(t){return t.wpm})+" WPM)"+(u.exam?", exam goal: "+u.exam:"")+".":me?"Set your goals under Profile, Edit goals.":"Register to set goals and keep your XP with an account."));
+  c.appendChild(el("h2",null,"Today’s missions"));
+  M.forEach(function(m){var cur=Math.min(m.cur(d),m.goal),q=el("div","prog"),j=el("i"),t=el("p","note",(ids.indexOf(m.id)>=0?"✓ ":"")+m.n+": "+cur+" / "+m.goal+" (+"+m.xp+" XP)");t.style.margin="0 0 6px";j.style.width=Math.round(cur/m.goal*100)+"%";q.appendChild(j);q.style.marginBottom="14px";c.appendChild(t);c.appendChild(q)});
+  c.appendChild(el("p","note","Missions refresh at midnight, your local time. XP and missions are stored in this browser only."));
+  var go=el("a","btn","Take a typing test");go.href="#test";go.style.cssText="display:inline-block;text-decoration:none";c.appendChild(go);body.appendChild(c)
+}
+
+/* ---------- router ---------- */
+function route(){
+  var v=(location.hash||"#test").slice(1);if(!document.getElementById("v-"+v))v="test";if(v==="start"&&!me)v="acct";
+  $$("section.v").forEach(function(s){s.hidden=s.id!=="v-"+v});
+  $$("nav a").forEach(function(a){a.setAttribute("aria-current",a.getAttribute("href")==="#"+v?"page":"false")});
+  if(v==="pro")renderPro();if(v==="rank")renderRank();if(v==="badges")renderBadges();if(v==="dash")renderDash();if(v==="acct")renderAcct();
+}
+window.addEventListener("hashchange",route);
+
+/* ---------- typing test ---------- */
+var W="the of and to in is you that it he was for on are as with his they at be this from have or by one had not but what all were when we there can an your which their said if do will each about how up out them then she many some so these would other into has more her two like him see time could no make than first been its who now people my made over did down only way find use may water long little very after words called just where most know get through back much before go good new write our me man too any day same right look think also around another came come work three word must because does part even place well such here take why help put different away again off went old number great tell men say small every found still between name should home big give air line set own under read last never us left end along while might next sound below saw something thought both few those always looked show large often together asked house world going want school important until form food keep children feet land side without boy once animal life enough took sometimes four head above kind began almost live page got earth need far hand high year mother light country father let night picture being study second soon story since white ever paper hard near sentence better best across during today however sure knew try told young sun thing whole hear example heard several change answer room sea against top turned learn point city play toward five using himself usually money seen car morning".split(" ");
+var box=$("#box"),tx=$("#text"),inp=$("#in"),hint=$("#hint"),dur=60,target="",sp=[],started=false,over=false,iv=null,t0=0,keys=0,right=0,last=0;
+function gen(n){var o=[],p="";for(var i=0;i<n;i++){var w;do{w=W[Math.floor(Math.random()*W.length)]}while(w===p);o.push(w);p=w}return o.join(" ")}
+function draw(){tx.textContent="";sp=[];for(var i=0;i<target.length;i++){var s=document.createElement("span");s.textContent=target[i];tx.appendChild(s);sp.push(s)}upd()}
+function correct(){var v=inp.value,c=0;for(var i=0;i<v.length;i++)if(v[i]===target[i])c++;return c}
+function upd(){var v=inp.value;for(var i=0;i<sp.length;i++){var c="";if(i<v.length)c=v[i]===target[i]?"ok":"bad";if(i===v.length)c+=" cur";sp[i].className=c}var cu=sp[v.length];if(cu){var row=Math.floor(cu.offsetTop/33.6);tx.style.transform="translateY("+(-Math.max(0,row-1)*33.6)+"px)"}}
+function reset(){clearInterval(iv);started=false;over=false;keys=0;right=0;last=0;inp.value="";target=gen(Math.max(120,dur*5));draw();tx.style.transform="none";$("#timer").textContent=dur;$("#wpm").textContent="0";$("#acc").textContent="100%";$("#result").hidden=true;$("#game").hidden=false;hint.hidden=document.activeElement===inp;inp.focus()}
+function start(){started=true;t0=Date.now();iv=setInterval(function(){var left=Math.max(0,dur-Math.floor((Date.now()-t0)/1000));$("#timer").textContent=left;$("#wpm").textContent=Math.round(correct()/5/Math.max((Date.now()-t0)/6e4,1/60));if(left<=0)finish()},250)}
+function finish(){
+  if(over)return;over=true;clearInterval(iv);
+  var wpm=Math.round(correct()/5/(dur/60)),acc=keys?Math.round(right/keys*100):0,before=unlocked(results()).length,r=results();
+  var prev=mx(r,function(t){return t.wpm}),q0=qual(r);r.push({t:Date.now(),wpm:wpm,acc:acc,dur:dur,chars:correct()});sv("th_r_"+(me||"guest"),r);
+  var gained=unlocked(r).slice(before).map(function(b){return b.n}),aw=award(r,prev),up=slIdx(qual(r))>slIdx(q0)?SL[slIdx(qual(r))][0]:"";
+  $("#rWpm").textContent=wpm;$("#rAcc").textContent=acc+"%";$("#rChars").textContent=correct();$("#rErr").textContent=keys-right;
+  $("#msg").textContent="Practice result, saved to "+(me?"@"+me:"this browser as a guest")+"."+(gained.length?" Badge unlocked: "+gained.join(", ")+".":"")+(aw.msg.length?" "+aw.msg.join(". ")+".":" No XP this time: a test needs 10+ WPM and 80% accuracy, and only the first 10 tests each day earn XP.")+(up?" Skill level upgraded to "+up+".":"")+(acc<95?" Not a qualifying test for skill levels or rankings: 95% accuracy needed.":"")+(me?"":" Register to keep your progress with an account.");
+  $("#game").hidden=true;$("#result").hidden=false;$("#again").focus();
+}
+inp.addEventListener("input",function(){
+  if(over)return;if(inp.value.length>target.length)inp.value=inp.value.slice(0,target.length);
+  if(!started&&inp.value.length)start();
+  var n=inp.value.length;for(var i=last;i<n;i++){keys++;if(inp.value[i]===target[i])right++}last=n;
+  $("#acc").textContent=keys?Math.round(right/keys*100)+"%":"100%";upd();
+  if(n>=target.length){target+=" "+gen(60);draw()}
+});
+inp.addEventListener("paste",function(e){e.preventDefault()});
+inp.addEventListener("focus",function(){hint.hidden=true});
+inp.addEventListener("blur",function(){if(!over&&!started)hint.hidden=false});
+box.addEventListener("click",function(){inp.focus()});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("#v-test").hidden){e.preventDefault();reset()}});
+$("#restart").addEventListener("click",reset);$("#again").addEventListener("click",reset);
+$$("#modes button").forEach(function(b){b.addEventListener("click",function(){dur=parseInt(b.dataset.t,10);$$("#modes button").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});reset()})});
+updateNav();route();reset();
+})();
+</script>
+</body>
+</html>
