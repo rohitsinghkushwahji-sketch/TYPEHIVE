@@ -225,7 +225,7 @@ function renderDash(){
 /* ---------- account ---------- */
 function updateNav(){$("#navAcct").textContent=me?"@"+me:"Login / Register"}
 function setErr(f,m){f.querySelector(".err").textContent=m||""}
-function login(u,rem,dest){me=u;try{localStorage.removeItem("th_s");sessionStorage.removeItem("th_s");(rem?localStorage:sessionStorage).setItem("th_s",u)}catch(e){}updateNav();var d=dest||"#acct";if(location.hash===d)route();else location.hash=d}
+function login(u,rem,dest){me=u;try{localStorage.removeItem("th_s");sessionStorage.removeItem("th_s");(rem?localStorage:sessionStorage).setItem("th_s",u)}catch(e){}reset();updateNav();var d=dest||"#acct";if(location.hash===d)route();else location.hash=d}
 function renderAcct(){
   $("#guestPane").hidden=!!me;$("#mePane").hidden=!me;if(!me)return;
   var u=users[me],l=$("#meList");l.textContent="";
