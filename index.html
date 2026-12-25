@@ -65,7 +65,7 @@ svg.chart{width:100%;height:auto;display:block}
 table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}th{color:var(--dim);font-weight:400}
 .top1 td{background:color-mix(in srgb,var(--accent) 24%,transparent)}.top2 td,.top3 td{background:color-mix(in srgb,var(--accent) 10%,transparent)}.me td{font-weight:500}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
-.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:16px}.price{font-family:Fraunces,Georgia,serif;font-size:2.2rem;margin:4px 0 10px}.price small{font-size:.9rem;color:var(--dim);font-family:inherit}#v-pro ul{margin:0;padding-left:18px;font-size:.85rem;line-height:1.7}#v-pro h3{margin:0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:16px}
 #in{font-size:16px}
 html{-webkit-text-size-adjust:100%}button,a{touch-action:manipulation}.stats{flex-wrap:wrap}
 footer{margin-top:28px;display:flex;align-items:center;gap:10px;color:var(--dim);font-size:.8rem;flex-wrap:wrap}
@@ -85,7 +85,7 @@ html[data-dev=mobile] .card{padding:16px}
 <main>
 <header>
   <a class="brand" href="#test"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2l12 7v14l-12 7-12-7V9z" fill="var(--accent)"/><path d="M11 12h10M16 12v9" stroke="#17202E" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg><span><b role="heading" aria-level="1">TypeHive</b><small>Learn Faster. Type Smarter.</small></span></a>
-  <nav aria-label="Main"><a href="#test">Typing Test</a><a href="#badges">Badges</a><a href="#rank">Rankings</a><a href="#pro">Pro</a><a href="#dash">Dashboard</a><a href="#acct" id="navAcct">Login / Register</a></nav>
+  <nav aria-label="Main"><a href="#test">Typing Test</a><a href="#badges">Badges</a><a href="#rank">Rankings</a><a href="#dash">Dashboard</a><a href="#acct" id="navAcct">Login / Register</a></nav>
 </header>
 
 <p class="err" id="warn" role="alert" hidden>Your browser is blocking storage, so tests, XP and accounts won’t be saved. Turn off private mode or allow site data.</p>
@@ -112,14 +112,9 @@ html[data-dev=mobile] .card{padding:16px}
   <div id="badgeBody"></div>
 </section>
 
-<section class="v" id="v-pro" hidden>
-  <h2>TypeHive Pro</h2>
-  <p class="note"><b>TypeHive Pro is coming soon.</b> Everything on this site is free right now, and no payment is being taken.</p>
-  <div class="card"><h3>Planned Pro features</h3><ul><li>Exam preparation mode with readiness meter</li><li>Downloadable certificates</li><li>Advanced analytics and difficult-character reports</li></ul><p class="note" style="margin-top:10px">Not built yet. When Pro launches, it will be announced here.</p></div>
-</section>
-
 <section class="v" id="v-rank" hidden>
   <h2>Rankings</h2>
+  <label style="max-width:260px;margin-bottom:14px">Country<select id="rankCountry"></select></label>
   <div class="card" style="overflow-x:auto" id="rankBody"></div>
 </section>
 
@@ -245,7 +240,6 @@ function renderAcct(){
 $$("#tabs button").forEach(function(b){b.addEventListener("click",function(){$$("#tabs button").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});$("#reg").hidden=b.dataset.f!=="reg";$("#log").hidden=b.dataset.f!=="log"})});
 $$(".show").forEach(function(c){c.addEventListener("change",function(){$$("#"+c.form.id+" input[type=password],#"+c.form.id+" input[data-p]").forEach(function(i){i.type=c.checked?"text":"password";i.setAttribute("data-p","1")})})});
 $("#forgot").addEventListener("click",function(){setErr($("#log"),"Password reset needs a backend that can send email. It isn’t available in this demo.")});
-function renderPro(){}
 
 /* ---------- skill levels & ranking ---------- */
 /* Net WPM = correct characters / 5 / minutes. Accuracy = correct keystrokes / all keystrokes. Qualifying test = 95%+ accuracy. */
@@ -255,14 +249,20 @@ function slIdx(w){var i=0;SL.forEach(function(s,j){if(w>=s[1])i=j});return i}
 function grade(a){return a>=99?"A+":a>=97?"A":a>=95?"B":a>=90?"C":"D"}
 function hist(r){var best=0,idx=0,h=[];r.forEach(function(t){if(t.acc>=95&&t.wpm>best){best=t.wpm;var i=slIdx(best);if(i>idx){idx=i;h.push({n:SL[i][0],w:best,t:t.t})}}});return h}
 function ranked(){var o=[];Object.keys(users).forEach(function(k){var r=ld("th_r_"+k,[]),q=qual(r);if(q>0)o.push({u:users[k].username,c:users[k].country,w:q,a:avg(r,function(t){return t.acc}),n:r.length})});return o.sort(function(a,b){return b.w-a.w||b.a-a.a||(a.u<b.u?-1:1)})}
+var rankSel=null; /* null = user ne abhi khud nahi chuna */
 function renderRank(){
-  var rk=ranked(),b=$("#rankBody");b.textContent="";
-  if(!rk.length){b.appendChild(el("p","note","No ranked accounts yet. Register, then finish a test with 95% accuracy to appear here."));return}
+  var all=ranked(),sel=$("#rankCountry"),b=$("#rankBody");b.textContent="";
+  var list=$$("#reg select[name=country] option").map(function(o){return o.value}).filter(Boolean);
+  var cur=rankSel!==null?rankSel:(me&&users[me].country)||"";
+  sel.textContent="";[""].concat(list).forEach(function(c){var o=el("option",null,c||"Global (all countries)");o.value=c;sel.appendChild(o)});sel.value=cur;
+  var rk=cur?all.filter(function(x){return x.c===cur}):all;
+  if(!rk.length){b.appendChild(el("p","note",(cur?"No ranked accounts from "+cur+" yet.":"No ranked accounts yet.")+" Register, then finish a test with 95% accuracy to appear here."));return}
   var tb=el("table"),hd=el("tr");["Rank","Username","WPM","Skill level","Accuracy"].forEach(function(h){hd.appendChild(el("th",null,h))});tb.appendChild(hd);
   rk.forEach(function(x,i){var tr=el("tr",(i<3?"top"+(i+1)+" ":"")+(me&&x.u.toLowerCase()===me?"me":""));
     [(i<3?["🥇","🥈","🥉"][i]+" ":"")+(i+1),"@"+x.u,x.w,SL[slIdx(x.w)][0],x.a+"% ("+grade(x.a)+")"].forEach(function(v){tr.appendChild(el("td",null,String(v)))});tb.appendChild(tr)});
   b.appendChild(tb);
 }
+$("#rankCountry").addEventListener("change",function(){rankSel=this.value;renderRank()});
 function skillCard(body,r){
   var q=qual(r),i=slIdx(q),nx=SL[i+1],c=el("div","card"),rk=ranked(),pos=-1,h=hist(r),p=el("div","prog"),j=el("i"),aa=avg(r,function(t){return t.acc}),own=me&&users[me];
   rk.forEach(function(x,n){if(me&&x.u.toLowerCase()===me)pos=n});
@@ -272,7 +272,8 @@ function skillCard(body,r){
   ln("Next level",nx?nx[0]+" at "+nx[1]+" WPM ("+Math.max(0,nx[1]-q)+" WPM to go)":"You’ve reached the top level");
   j.style.width=(nx?Math.round((q-SL[i][1])/(nx[1]-SL[i][1])*100):100)+"%";p.appendChild(j);p.style.margin="10px 0 16px";c.appendChild(p);
   ln("Global rank",pos>=0?"#"+(pos+1)+" of "+rk.length+" ranked accounts":me?"unranked until you pass a 95% accuracy test":"log in to be ranked");
-  ln("India rank",pos>=0&&own.country==="India"?"#"+(rk.filter(function(x){return x.c==="India"}).map(function(x){return x.u}).indexOf(own.username)+1)+" of "+rk.filter(function(x){return x.c==="India"}).length:"not applicable");
+  var cr=own&&own.country?rk.filter(function(x){return x.c===own.country}):[],ci=cr.map(function(x){return x.u.toLowerCase()}).indexOf(me);
+  ln(own&&own.country?own.country+" rank":"Country rank",ci>=0?"#"+(ci+1)+" of "+cr.length:"not ranked yet");
   ln("Next rank target",pos>0?"beat @"+rk[pos-1].u+" at "+rk[pos-1].w+" WPM":pos===0?"you lead the ranking":"none");
   ln("Ranked accounts here",rk.length);
   ln("Accuracy grade",r.length?aa+"% average, grade "+grade(aa):"no tests yet");
@@ -323,7 +324,7 @@ function route(){
   var v=(location.hash||"#test").slice(1);if(!document.getElementById("v-"+v))v="test";if(v==="start"&&!me)v="acct";
   $$("section.v").forEach(function(s){s.hidden=s.id!=="v-"+v});
   $$("nav a").forEach(function(a){a.setAttribute("aria-current",a.getAttribute("href")==="#"+v?"page":"false")});
-  if(v==="pro")renderPro();if(v==="rank")renderRank();if(v==="badges")renderBadges();if(v==="dash")renderDash();if(v==="acct")renderAcct();
+  if(v==="rank")renderRank();if(v==="badges")renderBadges();if(v==="dash")renderDash();if(v==="acct")renderAcct();
 }
 window.addEventListener("hashchange",route);
 
