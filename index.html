@@ -160,7 +160,7 @@ html[data-dev=mobile] .card{padding:16px}
       <p class="err" role="alert"></p><button class="btn" type="submit">Create account</button>
     </form>
     <form id="log" novalidate hidden>
-      <label>Email or username<input name="id" autocomplete="username"></label>
+      <label>Email<input name="id" autocomplete="username"></label>
       <label>Password<input name="pw" type="password" autocomplete="current-password"></label>
       <label class="chk"><input type="checkbox" class="show">Show password</label>
       <label class="chk"><input type="checkbox" name="rem">Remember me</label>
@@ -177,6 +177,7 @@ html[data-dev=mobile] .card{padding:16px}
 <footer>Device mode <div class="seg" id="dev" role="group" aria-label="Device mode"><button data-d="auto">Auto</button><button data-d="pc">PC</button><button data-d="mobile">Mobile</button></div><span id="devNote"></span></footer>
 </main>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (function(){
 var $=function(s){return document.querySelector(s)},$$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
@@ -243,27 +244,7 @@ function renderAcct(){
 }
 $$("#tabs button").forEach(function(b){b.addEventListener("click",function(){$$("#tabs button").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});$("#reg").hidden=b.dataset.f!=="reg";$("#log").hidden=b.dataset.f!=="log"})});
 $$(".show").forEach(function(c){c.addEventListener("change",function(){$$("#"+c.form.id+" input[type=password],#"+c.form.id+" input[data-p]").forEach(function(i){i.type=c.checked?"text":"password";i.setAttribute("data-p","1")})})});
-$("#reg").addEventListener("submit",function(e){
-  e.preventDefault();var f=e.target,g=function(n){return f.elements[n].value.trim()},u=g("username"),k=u.toLowerCase(),pw=f.elements.pw.value,em=g("email").toLowerCase();
-  if(!g("name"))return setErr(f,"Enter your full name.");
-  if(!/^[a-z0-9_]{3,20}$/i.test(u))return setErr(f,"Username must be 3–20 letters, numbers or underscores.");
-  if(users[k])return setErr(f,"That username is taken.");
-  if(!/^\S+@\S+\.\S+$/.test(em))return setErr(f,"Enter a valid email address.");
-  if(Object.keys(users).some(function(x){return users[x].email===em}))return setErr(f,"That email is already registered.");
-  if(pw.length<8)return setErr(f,"Password must be at least 8 characters.");
-  if(pw!==f.elements.pw2.value)return setErr(f,"Passwords don’t match.");
-  if(!g("country")||!g("lang"))return setErr(f,"Choose your country and language.");
-  setErr(f,"");var salt=hex(crypto.getRandomValues(new Uint8Array(16)));
-  hash(pw,salt).then(function(h){users[k]={name:g("name"),username:u,email:em,country:g("country"),lang:g("lang"),salt:salt,hash:h,created:Date.now()};sv("th_users",users);var mg=ld("th_r_guest",[]).length&&confirm("Move the tests you took as a guest into this new account?");if(mg){sv("th_r_"+k,ld("th_r_guest",[]));sv("th_x_"+k,ld("th_x_guest",{xp:0,day:"",ids:[]}));try{localStorage.removeItem("th_x_guest")}catch(x){}try{localStorage.removeItem("th_r_guest")}catch(x){}}f.reset();login(k,true,"#start")}).catch(function(){setErr(f,window.crypto&&crypto.subtle?"Couldn’t create the account in this browser.":"Accounts need a secure (HTTPS) connection. Open this site over HTTPS.")});
-});
-$("#log").addEventListener("submit",function(e){
-  e.preventDefault();var f=e.target,id=f.elements.id.value.trim().toLowerCase(),k=users[id]?id:Object.keys(users).filter(function(x){return users[x].email===id})[0],u=users[k];
-  if(!u)return setErr(f,"No account matches that email or username.");
-  hash(f.elements.pw.value,u.salt).then(function(h){if(h!==u.hash)return setErr(f,"Incorrect password.");setErr(f,"");var rem=f.elements.rem.checked;f.reset();login(k,rem,u.prefs?"#dash":"#start")}).catch(function(){setErr(f,window.crypto&&crypto.subtle?"Couldn’t check the password in this browser.":"Accounts need a secure (HTTPS) connection. Open this site over HTTPS.")});
-});
 $("#forgot").addEventListener("click",function(){setErr($("#log"),"Password reset needs a backend that can send email. It isn’t available in this demo.")});
-$("#logout").addEventListener("click",function(){me=null;try{localStorage.removeItem("th_s");sessionStorage.removeItem("th_s")}catch(e){}updateNav();if(over)reset();route()});
-
 function renderPro(){}
 
 /* ---------- skill levels & ranking ---------- */
@@ -290,9 +271,9 @@ function skillCard(body,r){
   ln("Best qualifying net WPM",q?q:"none yet. Finish a test with 95% accuracy to set your level");
   ln("Next level",nx?nx[0]+" at "+nx[1]+" WPM ("+Math.max(0,nx[1]-q)+" WPM to go)":"You’ve reached the top level");
   j.style.width=(nx?Math.round((q-SL[i][1])/(nx[1]-SL[i][1])*100):100)+"%";p.appendChild(j);p.style.margin="10px 0 16px";c.appendChild(p);
-  ln("Global rank (this browser only)",pos>=0?"#"+(pos+1)+" of "+rk.length+" ranked accounts":me?"unranked until you pass a 95% accuracy test":"log in to be ranked");
+  ln("Global rank",pos>=0?"#"+(pos+1)+" of "+rk.length+" ranked accounts":me?"unranked until you pass a 95% accuracy test":"log in to be ranked");
   ln("India rank",pos>=0&&own.country==="India"?"#"+(rk.filter(function(x){return x.c==="India"}).map(function(x){return x.u}).indexOf(own.username)+1)+" of "+rk.filter(function(x){return x.c==="India"}).length:"not applicable");
-  ln("Next rank target",pos>0?"beat @"+rk[pos-1].u+" at "+rk[pos-1].w+" WPM":pos===0?"you lead this browser’s ranking":"none");
+  ln("Next rank target",pos>0?"beat @"+rk[pos-1].u+" at "+rk[pos-1].w+" WPM":pos===0?"you lead the ranking":"none");
   ln("Ranked accounts here",rk.length);
   ln("Accuracy grade",r.length?aa+"% average, grade "+grade(aa):"no tests yet");
   ln("Level upgrades",h.length?h.map(function(x){return x.n+" ("+x.w+" WPM, "+new Date(x.t).toLocaleDateString()+")"}).join(", "):"none yet");
@@ -333,7 +314,7 @@ function plan(body,r){
   c.appendChild(el("p","note",u?"Your plan: "+u.lvl+", "+u.lang+" typing, "+u.mins+" minutes a day, target "+u.wpm+" WPM (best so far: "+mx(r,function(t){return t.wpm})+" WPM)"+(u.exam?", exam goal: "+u.exam:"")+".":me?"Set your goals under Profile, Edit goals.":"Register to set goals and keep your XP with an account."));
   c.appendChild(el("h2",null,"Today’s missions"));
   M.forEach(function(m){var cur=Math.min(m.cur(d),m.goal),q=el("div","prog"),j=el("i"),t=el("p","note",(ids.indexOf(m.id)>=0?"✓ ":"")+m.n+": "+cur+" / "+m.goal+" (+"+m.xp+" XP)");t.style.margin="0 0 6px";j.style.width=Math.round(cur/m.goal*100)+"%";q.appendChild(j);q.style.marginBottom="14px";c.appendChild(t);c.appendChild(q)});
-  c.appendChild(el("p","note","Missions refresh at midnight, your local time. XP and missions are stored in this browser only."));
+  c.appendChild(el("p","note","Missions refresh at midnight, your local time. XP and missions are saved to your account when logged in."));
   var go=el("a","btn","Take a typing test");go.href="#test";go.style.cssText="display:inline-block;text-decoration:none";c.appendChild(go);body.appendChild(c)
 }
 
@@ -398,6 +379,84 @@ $$("#dev button").forEach(function(b){b.addEventListener("click",function(){devP
 if(mq.addEventListener)mq.addEventListener("change",applyDev);else if(mq.addListener)mq.addListener(applyDev);
 applyDev();
 updateNav();route();reset();
+
+/* ---------- Supabase ---------- */
+var SB_URL="https://krjsnlchxltkrwyjwyis.supabase.co",SB_KEY="sb_publishable_cAbw2yrn4ilvb1Vw1duucw_Nw_Ve7YM"; /* yahan apni values daalein. service_role key kabhi nahi */
+var sb=null,uid=null,localSave=sv;
+try{sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){console.error("Supabase start nahi hua:",e)}
+function chk(q){return q.then(function(r){if(r.error){console.error(r.error);alert("Supabase: "+r.error.message)}return r})}
+
+sv=function(k,v){
+  localSave(k,v);
+  if(!uid||!me)return;
+  if(k==="th_r_"+me){var t=v[v.length-1];chk(sb.from("typing_results").insert({user_id:uid,wpm:t.wpm,accuracy:t.acc,duration:t.dur,correct_chars:t.chars,incorrect_chars:keys-right,test_mode:"normal"}))}
+  if(k==="th_x_"+me)chk(sb.auth.updateUser({data:{xp:v}}));
+  if(k==="th_users")chk(sb.auth.updateUser({data:{prefs:users[me].prefs}}));
+};
+
+async function pull(){
+  var s=(await sb.auth.getSession()).data.session,au=null;
+  if(s)au=(await sb.auth.getUser()).data.user;
+  var p=(await chk(sb.from("profiles").select("id,username,country"))).data;
+  var r=(await chk(sb.from("typing_results").select("*").order("created_at",{ascending:false}).limit(1000))).data||[];
+  var mine=[];
+  if(au){mine=(await chk(sb.from("typing_results").select("*").eq("user_id",au.id).order("created_at",{ascending:false}).limit(1000))).data||[];}
+  if(!p)return;
+  uid=au?au.id:null;me=null;users={};
+  p.forEach(function(x){
+    var k=x.username.toLowerCase(),own=x.id===uid;
+    var list=(own?mine:r.filter(function(y){return y.user_id===x.id})).map(function(y){return{t:Date.parse(y.created_at),wpm:Math.round(Number(y.wpm)),acc:Math.round(Number(y.accuracy)),dur:y.duration,chars:y.correct_chars||0}}).reverse();
+    users[k]={username:x.username,country:x.country};
+    localSave("th_r_"+k,list);
+    if(own){me=k;var m=au.user_metadata||{};
+      Object.assign(users[k],{name:m.full_name,lang:m.lang,prefs:m.prefs,email:au.email,created:Date.parse(au.created_at)});
+      localSave("th_x_"+k,m.xp||{xp:0,day:"",ids:[]});}
+  });
+  localSave("th_users",users);updateNav();route();
+}
+
+$("#reg").addEventListener("submit",async function(e){
+  e.preventDefault();
+  var f=e.target,g=function(n){return f.elements[n].value.trim()},u=g("username"),pw=f.elements.pw.value;
+  if(!sb)return setErr(f,"Supabase set nahi hai (URL aur key check karein).");
+  if(!g("name"))return setErr(f,"Enter your full name.");
+  if(!/^[a-z0-9_]{3,20}$/i.test(u))return setErr(f,"Username must be 3–20 letters, numbers or underscores.");
+  if(users[u.toLowerCase()])return setErr(f,"That username is taken.");
+  if(pw.length<8)return setErr(f,"Password must be at least 8 characters.");
+  if(pw!==f.elements.pw2.value)return setErr(f,"Passwords don’t match.");
+  if(!g("country")||!g("lang"))return setErr(f,"Choose your country and language.");
+  setErr(f,"");
+  var res=await sb.auth.signUp({email:g("email"),password:pw,options:{data:{username:u,full_name:g("name"),country:g("country"),lang:g("lang")}}});
+  if(res.error)return setErr(f,res.error.message);
+  if(!res.data.session)return setErr(f,"Email me confirmation link khol kar login karein.");
+  f.reset();await finishLogin("#start");
+});
+
+/* signup trigger jo bhi bhare, username aur country yahan theek ho jate hain */
+async function finishLogin(dest){
+  var au=(await sb.auth.getUser()).data.user,m=au.user_metadata||{};
+  if(m.username&&!m.synced){
+    var r=await chk(sb.from("profiles").update({username:m.username,full_name:m.full_name,country:m.country}).eq("id",au.id));
+    if(!r.error)await sb.auth.updateUser({data:{synced:true}});
+  }
+  await pull();if(over)reset();location.hash=dest;
+}
+
+$("#log").addEventListener("submit",async function(e){
+  e.preventDefault();var f=e.target;
+  if(!sb)return setErr(f,"Supabase set nahi hai (URL aur key check karein).");
+  var res=await sb.auth.signInWithPassword({email:f.elements.id.value.trim(),password:f.elements.pw.value});
+  if(res.error)return setErr(f,res.error.message+" (email se login karein)");
+  setErr(f,"");f.reset();await finishLogin("#dash");
+});
+
+$("#logout").addEventListener("click",async function(){
+  if(!sb)return;
+  await sb.auth.signOut();await pull();if(over)reset();
+});
+
+me=null;updateNav();
+if(sb)pull();
 })();
 </script>
 </body>
