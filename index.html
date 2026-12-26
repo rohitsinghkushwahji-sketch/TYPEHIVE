@@ -141,7 +141,7 @@ html[data-dev=mobile] .card{padding:16px}
 <section class="v" id="v-acct" hidden>
   <div id="guestPane">
     <h2>Your account</h2>
-    <p class="note">Demo accounts are stored only in this browser. Passwords are salted and hashed, but this is not secure authentication: that needs a real backend, so don’t reuse an important password.</p>
+    <p class="note">Your account and the results of tests taken while logged in are saved online. Tests taken as a guest stay in this browser and are not added to your account.</p>
     <div class="seg" id="tabs" style="display:inline-flex;margin-bottom:16px"><button data-f="reg" aria-pressed="true">Register</button><button data-f="log" aria-pressed="false">Log in</button></div>
     <form id="reg" novalidate>
       <label>Full name<input name="name" autocomplete="name"></label>
@@ -162,11 +162,15 @@ html[data-dev=mobile] .card{padding:16px}
       <p class="err" role="alert"></p><button class="btn" type="submit">Log in</button>
       <button class="ghost" type="button" id="forgot">Forgot password?</button>
     </form>
+    <form id="newpw" novalidate hidden>
+      <label>New password<input name="pw" type="password" autocomplete="new-password"></label>
+      <p class="err" role="alert"></p><button class="btn" type="submit">Save new password</button>
+    </form>
   </div>
   <div id="mePane" class="prof" hidden>
     <h2>Profile</h2>
     <div class="card"><dl id="meList"></dl><p class="note" id="meBadges"></p><a class="ghost" href="#start" style="text-decoration:none;margin-right:8px">Edit goals</a><button class="ghost" id="logout">Log out</button></div>
-    <p class="note" style="margin-top:12px">Demo profile, stored only in this browser.</p>
+    <p class="note" style="margin-top:12px">Your profile is saved to your account.</p>
   </div>
 </section>
 <footer>Device mode <div class="seg" id="dev" role="group" aria-label="Device mode"><button data-d="auto">Auto</button><button data-d="pc">PC</button><button data-d="mobile">Mobile</button></div><span id="devNote"></span></footer>
@@ -179,7 +183,7 @@ var $=function(s){return document.querySelector(s)},$$=function(s){return Array.
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
 function ld(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
 function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){var w=$("#warn");if(w)w.hidden=false}}
-var users=ld("th_users",{}),me=null;
+var users=ld("th_users",{}),me=null,recovering=false;
 try{me=localStorage.getItem("th_s")||sessionStorage.getItem("th_s")}catch(e){}
 if(me&&!users[me])me=null;
 function results(){return ld("th_r_"+(me||"guest"),[])}
@@ -214,7 +218,7 @@ function renderBadges(){
 function avg(a,f){return a.length?Math.round(a.reduce(function(s,t){return s+f(t)},0)/a.length):0}
 function renderDash(){
   var r=results(),body=$("#dashBody"),now=Date.now();body.textContent="";plan(body,r);skillCard(body,r);
-  $("#dashNote").textContent=me?"Showing @"+me+"’s results. Stored in this browser only.":"You’re not logged in. Results are saved as a guest on this browser.";
+  $("#dashNote").textContent=me?"Showing @"+me+"’s results, saved to your account.":"You’re not logged in. Results are saved as a guest on this browser.";
   if(!r.length){body.appendChild(el("p","note","No tests yet. Take a test in the Typing Test tab to see your stats."));return}
   var wk=r.filter(function(t){return now-t.t<6048e5}),mo=r.filter(function(t){return now-t.t<2592e6}),secs=r.reduce(function(s,t){return s+t.dur},0);
   var S=[["Current WPM",r[r.length-1].wpm],["Best WPM",mx(r,function(t){return t.wpm})],["Average WPM",avg(r,function(t){return t.wpm})],["Average accuracy",avg(r,function(t){return t.acc})+"%"],["Total typing time",Math.round(secs/60)+" min"],["Total tests",r.length],["Last 7 days",wk.length+" tests, "+avg(wk,function(t){return t.wpm})+" WPM"],["Last 30 days",mo.length+" tests, "+avg(mo,function(t){return t.wpm})+" WPM"],["Badges earned",unlocked(r).length+" / "+B.length]];
@@ -232,6 +236,8 @@ function updateNav(){$("#navAcct").textContent=me?"@"+me:"Login / Register"}
 function setErr(f,m){f.querySelector(".err").textContent=m||""}
 function login(u,rem,dest){me=u;try{localStorage.removeItem("th_s");sessionStorage.removeItem("th_s");(rem?localStorage:sessionStorage).setItem("th_s",u)}catch(e){}updateNav();if(over)reset();var d=dest||"#acct";if(location.hash===d)route();else location.hash=d}
 function renderAcct(){
+  $("#newpw").hidden=!recovering;$("#tabs").hidden=recovering;
+  if(recovering){$("#reg").hidden=true;$("#log").hidden=true;$("#guestPane").hidden=false;$("#mePane").hidden=true;return}
   $("#guestPane").hidden=!!me;$("#mePane").hidden=!me;if(!me)return;
   var u=users[me],l=$("#meList");l.textContent="";
   [["Name",u.name],["Username","@"+u.username],["Email",u.email],["Country",u.country],["Language",u.lang],["Joined",new Date(u.created).toLocaleDateString()],["Tests taken",results().length]].forEach(function(x){l.appendChild(el("dt",null,x[0]));l.appendChild(el("dd",null,String(x[1])))});
@@ -239,7 +245,22 @@ function renderAcct(){
 }
 $$("#tabs button").forEach(function(b){b.addEventListener("click",function(){$$("#tabs button").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});$("#reg").hidden=b.dataset.f!=="reg";$("#log").hidden=b.dataset.f!=="log"})});
 $$(".show").forEach(function(c){c.addEventListener("change",function(){$$("#"+c.form.id+" input[type=password],#"+c.form.id+" input[data-p]").forEach(function(i){i.type=c.checked?"text":"password";i.setAttribute("data-p","1")})})});
-$("#forgot").addEventListener("click",function(){setErr($("#log"),"Password reset needs a backend that can send email. It isn’t available in this demo.")});
+$("#forgot").addEventListener("click",async function(){
+  var f=$("#log"),em=f.elements.id.value.trim(),b=this;
+  if(!sb)return setErr(f,"Supabase set nahi hai (URL aur key check karein).");
+  if(!/^\S+@\S+\.\S+$/.test(em))return setErr(f,"Enter your email above, then press Forgot password.");
+  b.disabled=true;
+  var res=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});
+  b.disabled=false;
+  setErr(f,res.error?(res.error.status===429?"Too many emails right now. Try again later.":res.error.message):"If an account exists for that email, a reset link is on its way.");
+});
+$("#newpw").addEventListener("submit",async function(e){
+  e.preventDefault();var f=e.target,pw=f.elements.pw.value;
+  if(pw.length<8)return setErr(f,"Password must be at least 8 characters.");
+  var res=await sb.auth.updateUser({password:pw});
+  if(res.error)return setErr(f,res.error.message);
+  f.reset();setErr(f,"");recovering=false;location.hash="#dash";route();
+});
 
 /* ---------- skill levels & ranking ---------- */
 /* Net WPM = correct characters / 5 / minutes. Accuracy = correct keystrokes / all keystrokes. Qualifying test = 95%+ accuracy. */
@@ -344,7 +365,7 @@ function finish(){
   var prev=mx(r,function(t){return t.wpm}),q0=qual(r);r.push({t:Date.now(),wpm:wpm,acc:acc,dur:dur,chars:correct()});sv("th_r_"+(me||"guest"),r);
   var gained=unlocked(r).slice(before).map(function(b){return b.n}),aw=award(r,prev),up=slIdx(qual(r))>slIdx(q0)?SL[slIdx(qual(r))][0]:"";
   $("#rWpm").textContent=wpm;$("#rAcc").textContent=acc+"%";$("#rChars").textContent=correct();$("#rErr").textContent=keys-right;
-  $("#msg").textContent="Practice result, saved to "+(me?"@"+me:"this browser as a guest")+"."+(gained.length?" Badge unlocked: "+gained.join(", ")+".":"")+(aw.msg.length?" "+aw.msg.join(". ")+".":" No XP this time: a test needs 10+ WPM and 80% accuracy, and only the first 10 tests each day earn XP.")+(up?" Skill level upgraded to "+up+".":"")+(acc<95?" Not a qualifying test for skill levels or rankings: 95% accuracy needed.":"")+(me?"":" Register to keep your progress with an account.");
+  $("#msg").textContent="Practice result, saved to "+(me?"@"+me:"this browser as a guest")+"."+(gained.length?" Badge unlocked: "+gained.join(", ")+".":"")+(aw.msg.length?" "+aw.msg.join(". ")+".":" No XP this time: a test needs 10+ WPM and 80% accuracy, and only the first 10 tests each day earn XP.")+(up?" Skill level upgraded to "+up+".":"")+(acc<95?" Not a qualifying test for skill levels or rankings: 95% accuracy needed.":"")+(me?"":" Guest results are not moved to an account. Log in before a test to save it.");
   $("#game").hidden=true;$("#result").hidden=false;$("#again").focus();
 }
 inp.addEventListener("input",function(){
@@ -384,7 +405,15 @@ updateNav();route();reset();
 /* ---------- Supabase ---------- */
 var SB_URL="https://krjsnlchxltkrwyjwyis.supabase.co",SB_KEY="sb_publishable_cAbw2yrn4ilvb1Vw1duucw_Nw_Ve7YM"; /* yahan apni values daalein. service_role key kabhi nahi */
 var sb=null,uid=null,localSave=sv;
-try{sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){console.error("Supabase start nahi hua:",e)}
+/* Remember me off ho to session sirf is tab tak rehta hai */
+var authStore={
+  getItem:function(k){return sessionStorage.getItem(k)||localStorage.getItem(k)},
+  setItem:function(k,v){var tmp=localStorage.getItem("th_rem")==="0";(tmp?sessionStorage:localStorage).setItem(k,v);(tmp?localStorage:sessionStorage).removeItem(k)},
+  removeItem:function(k){sessionStorage.removeItem(k);localStorage.removeItem(k)}
+};
+function remember(on){try{localStorage.setItem("th_rem",on?"1":"0")}catch(e){}}
+try{sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{storage:authStore}})}catch(e){console.error("Supabase start nahi hua:",e)}
+if(sb)sb.auth.onAuthStateChange(function(ev){if(ev==="PASSWORD_RECOVERY")setTimeout(function(){recovering=true;location.hash="#acct";route()},0)});
 function chk(q){return q.then(function(r){if(r.error){console.error(r.error);alert("Supabase: "+r.error.message)}return r})}
 
 sv=function(k,v){
@@ -395,13 +424,17 @@ sv=function(k,v){
   if(k==="th_users")chk(sb.auth.updateUser({data:{prefs:users[me].prefs}}));
 };
 
+async function all(make){
+  var out=[];
+  for(var i=0;;i+=1000){var d=(await chk(make().order("created_at",{ascending:false}).order("id").range(i,i+999))).data||[];out=out.concat(d);if(d.length<1000)return out}
+}
 async function pull(){
   var s=(await sb.auth.getSession()).data.session,au=null;
   if(s)au=(await sb.auth.getUser()).data.user;
   var p=(await chk(sb.from("profiles").select("id,username,country"))).data;
-  var r=(await chk(sb.from("typing_results").select("*").order("created_at",{ascending:false}).limit(1000))).data||[];
+  var r=await all(function(){return sb.from("typing_results").select("*")});
   var mine=[];
-  if(au){mine=(await chk(sb.from("typing_results").select("*").eq("user_id",au.id).order("created_at",{ascending:false}).limit(1000))).data||[];}
+  if(au){mine=await all(function(){return sb.from("typing_results").select("*").eq("user_id",au.id)});}
   if(!p)return;
   uid=au?au.id:null;me=null;users={};
   p.forEach(function(x){
@@ -430,8 +463,11 @@ $("#reg").addEventListener("submit",async function(e){
   if(btn.disabled)return;
   setErr(f,"");btn.disabled=true;btn.textContent="Please wait…";
   try{
-  var res=await sb.auth.signUp({email:g("email"),password:pw,options:{data:{username:u,full_name:g("name"),country:g("country"),lang:g("lang")}}});
-  if(res.error)return setErr(f,res.error.status===429?"Abhi email limit lag gayi hai. Thodi der baad dobara try karein.":res.error.message);
+  var taken=await sb.from("profiles").select("id").ilike("username",u.replace(/_/g,"\\_")).limit(1);
+  if(taken.data&&taken.data.length)return setErr(f,"That username is taken.");
+  remember(true);
+  var res=await sb.auth.signUp({email:g("email"),password:pw,options:{emailRedirectTo:location.origin+location.pathname,data:{username:u,full_name:g("name"),country:g("country"),lang:g("lang")}}});
+  if(res.error)return setErr(f,res.error.status===429?"Abhi email limit lag gayi hai. Thodi der baad dobara try karein.":/database error/i.test(res.error.message)?"Account could not be created. Try a different username.":res.error.message);
   if(!res.data.session)return setErr(f,"Email me confirmation link khol kar login karein.");
   f.reset();await finishLogin("#start");
   }finally{btn.disabled=false;btn.textContent="Create account"}
@@ -450,6 +486,7 @@ async function finishLogin(dest){
 $("#log").addEventListener("submit",async function(e){
   e.preventDefault();var f=e.target;
   if(!sb)return setErr(f,"Supabase set nahi hai (URL aur key check karein).");
+  remember(f.elements.rem.checked);
   var res=await sb.auth.signInWithPassword({email:f.elements.id.value.trim(),password:f.elements.pw.value});
   if(res.error)return setErr(f,res.error.message+" (email se login karein)");
   setErr(f,"");f.reset();await finishLogin("#dash");
