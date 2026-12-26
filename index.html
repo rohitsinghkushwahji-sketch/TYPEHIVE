@@ -426,11 +426,15 @@ $("#reg").addEventListener("submit",async function(e){
   if(pw.length<8)return setErr(f,"Password must be at least 8 characters.");
   if(pw!==f.elements.pw2.value)return setErr(f,"Passwords don’t match.");
   if(!g("country")||!g("lang"))return setErr(f,"Choose your country and language.");
-  setErr(f,"");
+  var btn=f.querySelector('button[type="submit"]');
+  if(btn.disabled)return;
+  setErr(f,"");btn.disabled=true;btn.textContent="Please wait…";
+  try{
   var res=await sb.auth.signUp({email:g("email"),password:pw,options:{data:{username:u,full_name:g("name"),country:g("country"),lang:g("lang")}}});
-  if(res.error)return setErr(f,res.error.message);
+  if(res.error)return setErr(f,res.error.status===429?"Abhi email limit lag gayi hai. Thodi der baad dobara try karein.":res.error.message);
   if(!res.data.session)return setErr(f,"Email me confirmation link khol kar login karein.");
   f.reset();await finishLogin("#start");
+  }finally{btn.disabled=false;btn.textContent="Create account"}
 });
 
 /* signup trigger jo bhi bhare, username aur country yahan theek ho jate hain */
