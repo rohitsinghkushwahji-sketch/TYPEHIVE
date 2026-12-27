@@ -434,7 +434,7 @@ $("#fin").addEventListener("submit",async function(e){e.preventDefault();var f=t
   var t=await sb.from("profiles").select("id").ilike("username",u.replace(/_/g,"\\_")).limit(1);
   if(t.data&&t.data.length)return setErr(f,"That username is taken.");
   var au=(await sb.auth.getUser()).data.user,row={username:u,country:c};
-  var r=await sb.from("profiles").update(row).eq("id",au.id).select();
+  var r=await sb.from("profiles").update(row).eq("id",au.id).select("id");
   if(!r.error&&!r.data.length)r=await sb.from("profiles").insert(Object.assign({id:au.id},row));
   if(r.error)return setErr(f,r.error.message);
   f.hidden=true;await pull();location.hash="#dash"});
