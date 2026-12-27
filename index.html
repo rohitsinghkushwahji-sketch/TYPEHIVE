@@ -664,6 +664,7 @@ var authStore={
 };
 function remember(on){try{localStorage.setItem("th_rem",on?"1":"0")}catch(e){}}
 try{sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{storage:authStore}})}catch(e){console.error("Supabase start nahi hua:",e)}
+window.TH_SB=sb;
 if(sb)sb.auth.onAuthStateChange(function(ev){if(ev==="PASSWORD_RECOVERY")setTimeout(function(){recovering=true;location.hash="#acct";route()},0)});
 function chk(q){return q.then(function(r){if(r.error){console.error(r.error);alert("Supabase: "+r.error.message)}return r})}
 
