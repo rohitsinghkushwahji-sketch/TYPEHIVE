@@ -161,8 +161,8 @@ textarea{font:inherit;width:100%;min-height:110px;padding:10px;background:var(--
     <h2>Your account</h2>
     <p class="note">Your account and the results of tests taken while logged in are saved online. Tests taken as a guest stay in this browser and are not added to your account.</p>
     <div class="seg" id="tabs" style="display:inline-flex;margin-bottom:16px"><button data-f="reg" aria-pressed="true">Register</button><button data-f="log" aria-pressed="false">Log in</button></div>
-    <div class="card" style="margin-bottom:18px;max-width:460px"><button class="btn" id="google" type="button">Continue with Google</button>
-      <form id="otp" novalidate style="margin-top:14px"><label>Email or mobile number (with country code, like +91…)<input name="to"></label><button class="ghost" type="button" id="send">Send code</button><label>Code<input name="code" inputmode="numeric" autocomplete="one-time-code"></label><button class="btn" type="submit">Verify and log in</button><p class="err" role="alert"></p></form></div>
+    <div class="card" style="margin-bottom:18px;max-width:460px">
+      <form id="otp" novalidate><label>Email or mobile number (with country code, like +91…)<input name="to"></label><button class="ghost" type="button" id="send">Send code</button><label>Code<input name="code" inputmode="numeric" autocomplete="one-time-code"></label><button class="btn" type="submit">Verify and log in</button><p class="err" role="alert"></p></form></div>
     <form id="reg" novalidate>
       <label>Full name<input name="name" autocomplete="name"></label>
       <label>Username<input name="username" autocomplete="username"></label>
@@ -194,6 +194,13 @@ textarea{font:inherit;width:100%;min-height:110px;padding:10px;background:var(--
     <p class="note" style="margin-top:12px">Your profile is saved to your account.</p>
   </div>
 </section>
+<details class="card" style="margin-top:28px;max-width:460px"><summary style="cursor:pointer">Send feedback</summary>
+  <form id="fb" novalidate style="margin-top:14px">
+    <label>Rating<select name="rating"><option value="">Select</option><option value="5">5 - Excellent</option><option value="4">4 - Good</option><option value="3">3 - Okay</option><option value="2">2 - Poor</option><option value="1">1 - Bad</option></select></label>
+    <label>Your feedback<textarea name="message" maxlength="2000"></textarea></label>
+    <p class="err" role="alert"></p><p class="note" role="status"></p><button class="btn" type="submit">Submit feedback</button>
+  </form>
+</details>
 <footer>Theme <select id="theme" aria-label="Theme"><option value="">System default</option><option value="midnight">Midnight Blue</option><option value="white">Pure White</option><option value="neon">Neon Purple</option><option value="forest">Forest Green</option><option value="ocean">Ocean Blue</option><option value="sunset">Sunset Orange</option><option value="amoled">AMOLED Black</option><option value="lavender">Lavender</option></select> Device mode <div class="seg" id="dev" role="group" aria-label="Device mode"><button data-d="auto">Auto</button><button data-d="pc">PC</button><button data-d="mobile">Mobile</button></div><span id="devNote"></span></footer>
 </main>
 
@@ -410,7 +417,7 @@ function history2(body){
   body.appendChild(c)}
 function touchOnly(){return window.matchMedia("(hover:none) and (pointer:coarse)").matches}
 
-/* ---------- OTP / Google login ---------- */
+/* ---------- OTP login ---------- */
 var otpType=null,otpTo="",cool=null;
 function otpMsg(m){setErr($("#otp"),m)}
 function wait60(){var b=$("#send"),n=60;clearInterval(cool);b.disabled=true;cool=setInterval(function(){b.textContent="Resend in "+(--n)+"s";if(n<=0){clearInterval(cool);b.disabled=false;b.textContent="Send code"}},1000)}
@@ -427,7 +434,6 @@ $("#otp").addEventListener("submit",async function(e){e.preventDefault();var t=t
   var q={token:t,type:otpType};q[otpType==="sms"?"phone":"email"]=otpTo;
   var r=await sb.auth.verifyOtp(q);if(r.error)return otpMsg(r.error.message);
   this.reset();otpType=null;otpMsg("");await finishLogin("#dash")});
-$("#google").addEventListener("click",async function(){if(!sb)return;remember(true);var r=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}});if(r.error)otpMsg(r.error.message)});
 function needProfile(){var f=$("#fin"),c=f.elements.country;if(!c.options.length)c.innerHTML=$("#reg select[name=country]").innerHTML;f.hidden=false;location.hash="#acct";route();$("#guestPane").hidden=true}
 $("#fin").addEventListener("submit",async function(e){e.preventDefault();var f=this,u=f.elements.username.value.trim(),c=f.elements.country.value;
   if(!/^[a-z0-9_]{3,20}$/i.test(u)||!c)return setErr(f,"Choose a country and a username of 3–20 letters, numbers or underscores.");
@@ -571,6 +577,17 @@ function theme(v){if(v)document.documentElement.dataset.theme=v;else delete docu
 try{theme(localStorage.getItem("th_theme")||"")}catch(e){}
 $("#theme").addEventListener("change",function(){theme(this.value);try{localStorage.setItem("th_theme",this.value)}catch(e){}});
 
+/* ---------- Feedback ---------- */
+$("#fb").addEventListener("submit",async function(e){e.preventDefault();var f=this,b=f.querySelector("button"),ok=f.querySelector("[role=status]");
+  var rating=Number(f.elements.rating.value),message=f.elements.message.value.trim();ok.textContent="";
+  if(!sb)return setErr(f,"Feedback service is unavailable.");
+  if(!rating)return setErr(f,"Please select a rating.");
+  if(!message)return setErr(f,"Please write your feedback.");
+  setErr(f,"");b.disabled=true;
+  try{var r=await sb.from("feedback").insert({rating:rating,message:message});
+    if(r.error)setErr(f,"Could not send feedback. Please try again.");else{f.reset();ok.textContent="Thank you for your feedback!"}}
+  catch(x){setErr(f,"Could not send feedback. Please try again.")}
+  b.disabled=false});
 /* ---------- Supabase ---------- */
 var SB_URL="https://krjsnlchxltkrwyjwyis.supabase.co",SB_KEY="sb_publishable_cAbw2yrn4ilvb1Vw1duucw_Nw_Ve7YM"; /* yahan apni values daalein. service_role key kabhi nahi */
 var sb=null,uid=null,localSave=sv;
