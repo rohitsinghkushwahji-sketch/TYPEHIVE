@@ -1,15 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><link rel="icon" type="image/png" href="/favicon.png">
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebSite",
- "name":"TypeHive","url":"https://typehive.aponido.online/"}
-</script><meta name="google-site-verification" content="KuzWcTVxgmQjheb6gQXHFJNDMA4SxjFqC61eZdcMzKI" />
+<meta charset="utf-8"><meta name="google-site-verification" content="KuzWcTVxgmQjheb6gQXHFJNDMA4SxjFqC61eZdcMzKI" />
 <meta name="description" content="TypeHive: free typing tests with skill levels, badges, XP and daily missions."><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2l12 7v14l-12 7-12-7V9z' fill='%23F2A900'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>TypeHive – Learn Faster. Type Smarter.</title>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Spline+Sans+Mono:wght@400;500&family=Noto+Sans+Devanagari:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#EDF0F5;--panel:#FFFFFF;--ink:#17202E;--dim:#566377;--line:#D3DAE5;--accent:#F2A900;--link:#2740E8;--bad:#C02660;--on:#17202E;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -96,27 +92,35 @@ body.focus header,body.focus footer{display:none}body.focus main{max-width:1000p
 #diff{line-height:2.2;max-height:220px;overflow:auto;margin-bottom:14px;white-space:pre-wrap}
 .d-ok{color:var(--ok)}.d-sub{color:var(--bad);background:color-mix(in srgb,var(--bad) 18%,transparent)}.d-miss{color:var(--bad);border-bottom:3px dashed}.d-extra{color:var(--bad);text-decoration:line-through;outline:1px solid}
 textarea{font:inherit;width:100%;min-height:110px;padding:10px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px}
+#text:lang(hi),#diff:lang(hi),#cText:lang(hi){font-family:"Noto Sans Devanagari","Nirmala UI",Mangal,sans-serif}
+#text:lang(hi){line-height:2.5rem}
+html[data-dev=mobile] #text:lang(hi){line-height:2.3rem}
+#modes{flex-wrap:wrap}
 </style>
 </head>
 <body>
 <main>
 <header>
   <a class="brand" href="#test"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2l12 7v14l-12 7-12-7V9z" fill="var(--accent)"/><path d="M11 12h10M16 12v9" stroke="#17202E" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg><span><b role="heading" aria-level="1">TypeHive</b><small>Learn Faster. Type Smarter.</small></span></a>
-  <nav aria-label="Main"><a href="#test">Typing Test</a><a href="#badges">Badges</a><a href="#rank">Rankings</a><a href="#dash">Dashboard</a><a href="#acct" id="navAcct">Login / Register</a></nav>
+  <nav aria-label="Main"><a href="#test">Typing Test</a><a href="#exam">Govt Exam Prep</a><a href="#badges">Badges</a><a href="#rank">Rankings</a><a href="#dash">Dashboard</a><a href="#acct" id="navAcct">Login / Register</a></nav>
 </header>
 
 <p class="err" id="warn" role="alert" hidden>Your browser is blocking storage, so tests, XP and accounts won’t be saved. Turn off private mode or allow site data.</p>
 <section class="v" id="v-test">
-  <p class="card" id="nokb" hidden>Typing tests need a desktop or laptop with a physical keyboard. Your dashboard, rankings, badges and profile work on this device.</p>
   <div id="game">
     <div class="bar"><div class="seg" id="langs"><button data-l="en" aria-pressed="true">English</button><button data-l="hi" aria-pressed="false">हिन्दी</button></div><button class="ghost" id="custBtn">Custom text</button><button class="ghost" id="focusBtn">Focus mode</button></div>
     <div class="card" id="cust" hidden style="margin-bottom:14px"><input id="cTitle" placeholder="Passage title" aria-label="Passage title"> <input id="cFile" type="file" accept=".txt,.pdf" aria-label="TXT or PDF file"><textarea id="cText" placeholder="Paste or edit your text, in the language selected above" aria-label="Custom text"></textarea><button class="btn" id="cUse">Use this text</button> <button class="ghost" id="cOff">Back to normal text</button><p class="err" id="cErr"></p></div>
     <div class="bar">
-      <div class="seg" id="modes" role="group" aria-label="Test length"><button data-t="30" aria-pressed="false">30s</button><button data-t="60" aria-pressed="true">60s</button><button data-t="120" aria-pressed="false">2 min</button></div><button class="ghost" id="pun" aria-pressed="false">Punctuation: off</button>
+      <div class="seg" id="modes" role="group" aria-label="Test length"><button data-t="30" aria-pressed="false">30s</button><button data-t="60" aria-pressed="true">60s</button><button data-t="120" aria-pressed="false">2 min</button><button data-t="300" aria-pressed="false">5 min</button><button data-t="600" aria-pressed="false">10 min</button><button data-t="900" aria-pressed="false">15 min</button><button data-t="1800" aria-pressed="false">30 min</button></div><button class="ghost" id="pun" aria-pressed="false">Punctuation: off</button>
       <div class="stats"><span>Time<b id="timer">60</b></span><span>WPM<b id="wpm">0</b></span><span>Accuracy<b id="acc">100%</b></span></div>
     </div>
     <div class="prog" style="margin-bottom:8px"><i id="tbar" style="width:0"></i></div><label class="chk" style="margin-bottom:8px"><input type="checkbox" id="snd">Sound on mistakes</label>
     <div id="box"><div id="text" aria-label="Text to type"></div><div id="hint">Click here and start typing. The timer begins with your first key.</div><input id="in" inputmode="text" enterkeyhint="done" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Type here"></div>
+    <p class="err" id="hiMsg" role="status"></p>
+    <div id="hiOpt" class="note" hidden style="margin-top:10px">
+      <label style="max-width:300px">Laptop/PC Hindi typing<select id="hiMode"><option value="ph">Phonetic (bharat → भारत)</option><option value="ins">InScript</option></select></label>
+      <p id="phHelp">Spelling: aa = ा, ee = ी, oo = ू, ai = ै, au = ौ, M = ं, ~ = ँ, T D N = ट ड ण, Sh = ष, R = ड़, full stop = ।. Do vyanjan saath likhne par aadha akshar banta hai, isliye करना = karana. Practice ke aam shabd seedhe bhi chalte hain (bharat, karna, hoti).</p></div>
+    <details id="hiKeys" class="note" hidden style="margin-top:10px"><summary style="cursor:pointer">Hindi key chart (InScript)</summary><div id="hiChart" lang="hi"></div></details>
     <div class="row"><span>Press Esc to restart with new text.</span><button class="ghost" id="restart">Restart</button></div>
   </div>
   <div id="result" class="card" hidden>
@@ -127,6 +131,8 @@ textarea{font:inherit;width:100%;min-height:110px;padding:10px;background:var(--
     <button class="btn" id="again">Try again</button>
   </div>
 </section>
+
+<section class="v" id="v-exam" hidden></section>
 
 <section class="v" id="v-badges" hidden>
   <h2>Badges</h2>
@@ -164,9 +170,9 @@ textarea{font:inherit;width:100%;min-height:110px;padding:10px;background:var(--
   <div id="guestPane">
     <h2>Your account</h2>
     <p class="note">Your account and the results of tests taken while logged in are saved online. Tests taken as a guest stay in this browser and are not added to your account.</p>
-    <div class="seg" id="tabs" style="display:inline-flex;margin-bottom:16px"><button data-f="reg" aria-pressed="true">Register</button><button data-f="log" aria-pressed="false">Log in</button></div>
-    <div class="card" style="margin-bottom:18px;max-width:460px">
-      <form id="otp" novalidate><label>Email or mobile number (with country code, like +91…)<input name="to"></label><button class="ghost" type="button" id="send">Send code</button><label>Code<input name="code" inputmode="numeric" autocomplete="one-time-code"></label><button class="btn" type="submit">Verify and log in</button><p class="err" role="alert"></p></form></div>
+    <div class="seg" id="tabs" style="display:inline-flex;margin-bottom:16px"><button data-f="reg" aria-pressed="true">Register</button><button data-f="log" aria-pressed="false">Log in</button><button data-f="otp" aria-pressed="false">Mobile OTP</button></div>
+    <div class="card" id="otpCard" hidden style="margin-bottom:18px;max-width:460px">
+      <form id="otp" novalidate><label>Mobile number (10 digit) ya email<input name="to" type="text" autocomplete="tel" placeholder="9876543210"></label><button class="ghost" type="button" id="send">Send OTP</button><label>OTP<input name="code" inputmode="numeric" autocomplete="one-time-code"></label><button class="btn" type="submit">Verify and log in</button><p class="err" role="alert"></p></form></div>
     <form id="reg" novalidate>
       <label>Full name<input name="name" autocomplete="name"></label>
       <label>Username<input name="username" autocomplete="username"></label>
@@ -270,13 +276,13 @@ function setErr(f,m){f.querySelector(".err").textContent=m||""}
 function login(u,rem,dest){me=u;try{localStorage.removeItem("th_s");sessionStorage.removeItem("th_s");(rem?localStorage:sessionStorage).setItem("th_s",u)}catch(e){}updateNav();if(over)reset();var d=dest||"#acct";if(location.hash===d)route();else location.hash=d}
 function renderAcct(){
   $("#newpw").hidden=!recovering;$("#tabs").hidden=recovering;
-  if(recovering){$("#reg").hidden=true;$("#log").hidden=true;$("#guestPane").hidden=false;$("#mePane").hidden=true;return}
-  $("#guestPane").hidden=!!me;$("#mePane").hidden=!me;if(!me)return;
+  if(recovering){$("#otpCard").hidden=true;$("#reg").hidden=true;$("#log").hidden=true;$("#guestPane").hidden=false;$("#mePane").hidden=true;return}
+  $("#guestPane").hidden=!!me||!$("#fin").hidden;$("#mePane").hidden=!me;if(!me)return;
   var u=users[me],l=$("#meList");l.textContent="";
   [["Name",u.name||"—"],["Username","@"+u.username],["Email",u.email||"—"],["Country",u.country||"—"],["Language",u.lang||"—"],["Joined",new Date(u.created).toLocaleDateString()],["Tests taken",results().length]].forEach(function(x){l.appendChild(el("dt",null,x[0]));l.appendChild(el("dd",null,String(x[1])))});
   var ub=unlocked(results());$("#meBadges").textContent=ub.length?"Earned badges: "+ub.map(function(b){return b.i+" "+b.n}).join(", "):"No badges earned yet.";
 }
-$$("#tabs button").forEach(function(b){b.addEventListener("click",function(){$$("#tabs button").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});$("#reg").hidden=b.dataset.f!=="reg";$("#log").hidden=b.dataset.f!=="log"})});
+$$("#tabs button").forEach(function(b){b.addEventListener("click",function(){$$("#tabs button").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});$("#reg").hidden=b.dataset.f!=="reg";$("#log").hidden=b.dataset.f!=="log";$("#otpCard").hidden=b.dataset.f!=="otp"})});
 $$(".show").forEach(function(c){c.addEventListener("change",function(){$$("#"+c.form.id+" input[type=password],#"+c.form.id+" input[data-p]").forEach(function(i){i.type=c.checked?"text":"password";i.setAttribute("data-p","1")})})});
 $("#forgot").addEventListener("click",async function(){
   var f=$("#log"),em=f.elements.id.value.trim(),b=this;
@@ -380,20 +386,28 @@ function source(n){
   if(custom)return custom.text;
   if(lang==="en")return gen(n);
   var o=[];while(o.join(" ").length<n*5)o.push(HI[Math.floor(Math.random()*HI.length)]);return o.join(" ").normalize("NFC")}
+/* phone keyboards ke farq (zero-width, |, full stop, double space) ko galti na maanein */
+function clean(v){return v.normalize("NFC").replace(/[\u200B-\u200D\uFEFF]/g,"")}
+function hin(v){v=clean(v).replace(/\s+/g," ").replace(/\|/g,"।");if(target.indexOf("।")>=0)v=v.replace(/\.(?= |$)/g,"।");return v}
+var composing=false,buf="",base="";
+var hiMode="ph";try{hiMode=localStorage.getItem("th_hi")||"ph"}catch(e){}
+function hiUi(){$("#hiMode").value=hiMode;$("#phHelp").hidden=hiMode!=="ph";$("#hiKeys").hidden=lang!=="hi"||hiMode!=="ins"}
 /* Levenshtein alignment of typed text against the best matching prefix of target */
 function align(t,g){
-  var a=Array.from(t),b=Array.from(g).slice(0,a.length+60),n=a.length,m=b.length,W=m+1,D=new Uint16Array((n+1)*W),i,j;
-  for(j=0;j<=m;j++)D[j]=j;
-  for(i=1;i<=n;i++){D[i*W]=i;for(j=1;j<=m;j++)D[i*W+j]=Math.min(D[(i-1)*W+j-1]+(a[i-1]===b[j-1]?0:1),D[(i-1)*W+j]+1,D[i*W+j-1]+1)}
-  var end=0;for(j=1;j<=m;j++){var x=D[n*W+j],y=D[n*W+end],p=b[j-1]===a[n-1],q=b[end-1]===a[n-1];if(x<y||(x===y&&(p>q||(p===q&&Math.abs(j-n)<Math.abs(end-n)))))end=j}
+  var a=Array.from(t),b=Array.from(g).slice(0,a.length+60),n=a.length,m=b.length,K=n>2500?600:m+n,W=Math.min(m+1,2*K+1),D=new Uint16Array((n+1)*W),i,j;
+  function lo(i){return Math.max(0,Math.min(i-K,m+1-W))}
+  function at(i,j){var c=j-lo(i);return c<0||c>=W?60000:D[i*W+c]}
+  for(j=0;j<W;j++)D[j]=j;
+  for(i=1;i<=n;i++){var s0=lo(i);for(j=s0;j<s0+W&&j<=m;j++)D[i*W+j-s0]=j?Math.min(at(i-1,j-1)+(a[i-1]===b[j-1]?0:1),at(i-1,j)+1,(j>s0?D[i*W+j-s0-1]:60000)+1):i}
+  var end=0;for(j=1;j<=m;j++){var x=at(n,j),y=at(n,end),p=b[j-1]===a[n-1],q=b[end-1]===a[n-1];if(x<y||(x===y&&(p>q||(p===q&&Math.abs(j-n)<Math.abs(end-n)))))end=j}
   var o=[];i=n;j=end;
-  while(i||j){var c=D[i*W+j];
-    if(i&&j&&c===D[(i-1)*W+j-1]+(a[i-1]===b[j-1]?0:1)){o.push({k:a[i-1]===b[j-1]?"ok":"sub",e:b[j-1],g:a[i-1]});i--;j--}
-    else if(i&&c===D[(i-1)*W+j]+1){o.push({k:"extra",e:"",g:a[i-1]});i--}
+  while(i||j){var c=at(i,j);
+    if(i&&j&&c===at(i-1,j-1)+(a[i-1]===b[j-1]?0:1)){o.push({k:a[i-1]===b[j-1]?"ok":"sub",e:b[j-1],g:a[i-1]});i--;j--}
+    else if(i&&c===at(i-1,j)+1){o.push({k:"extra",e:"",g:a[i-1]});i--}
     else{o.push({k:"miss",e:b[j-1],g:""});j--}}
   return o.reverse()}
 function analyse(secs){
-  var typed=inp.value.normalize("NFC").replace(/_/g,""),ops=align(typed,target),c={ok:0,sub:0,miss:0,extra:0},keysW={},words=[],w={e:"",g:"",bad:false,ops:[]};
+  var typed=(lang==="hi"?hin(inp.value):inp.value.normalize("NFC")).replace(/_/g,""),ops=align(typed,target),c={ok:0,sub:0,miss:0,extra:0},keysW={},words=[],w={e:"",g:"",bad:false,ops:[]};
   ops.forEach(function(o){c[o.k]++;if(o.k!=="ok"&&o.e&&o.e!==" ")keysW[o.e]=(keysW[o.e]||0)+1;
     if(o.e===" "){words.push(w);if(o.k!=="ok")w.bad=true;w={e:"",g:"",bad:false,ops:[]};return}
     w.e+=o.e;w.g+=o.g;w.ops.push(o);if(o.k!=="ok")w.bad=true});
@@ -424,11 +438,11 @@ function touchOnly(){return window.matchMedia("(hover:none) and (pointer:coarse)
 /* ---------- OTP login ---------- */
 var otpType=null,otpTo="",cool=null;
 function otpMsg(m){setErr($("#otp"),m)}
-function wait60(){var b=$("#send"),n=60;clearInterval(cool);b.disabled=true;cool=setInterval(function(){b.textContent="Resend in "+(--n)+"s";if(n<=0){clearInterval(cool);b.disabled=false;b.textContent="Send code"}},1000)}
+function wait60(){var b=$("#send"),n=60;clearInterval(cool);b.disabled=true;cool=setInterval(function(){b.textContent="Resend in "+(--n)+"s";if(n<=0){clearInterval(cool);b.disabled=false;b.textContent="Send OTP"}},1000)}
 $("#send").addEventListener("click",async function(){
-  var v=$("#otp").elements.to.value.trim(),mail=/^\S+@\S+\.\S+$/.test(v),ph=v.replace(/[\s-]/g,"");
+  var v=$("#otp").elements.to.value.trim(),mail=/^\S+@\S+\.\S+$/.test(v),ph=v.replace(/[\s-]/g,"");if(/^[6-9]\d{9}$/.test(ph))ph="+91"+ph;
   if(!sb)return otpMsg("Login service is unavailable.");
-  if(!mail&&!/^\+[1-9]\d{7,14}$/.test(ph))return otpMsg("Enter an email, or a mobile number starting with + and the country code.");
+  if(!mail&&!/^\+[1-9]\d{7,14}$/.test(ph))return otpMsg("10 digit mobile number, +country code wala number, ya email daalein.");
   if(otpType==="signup")this.form.elements.to.value=v;this.disabled=true;remember(true);
   var r=otpType==="signup"&&v===otpTo?await sb.auth.resend({type:"signup",email:v}):await sb.auth.signInWithOtp(mail?{email:v}:{phone:ph});
   if(r.error){this.disabled=false;return otpMsg(r.error.message)}
@@ -516,13 +530,16 @@ var box=$("#box"),tx=$("#text"),inp=$("#in"),hint=$("#hint"),dur=60,target="",sp
 var punct=false;
 function gen(n){var o=[],p="";for(var i=0;i<n;i++){var w;do{w=W[Math.floor(Math.random()*W.length)]}while(w===p);o.push(w);p=w}if(punct){var cap=true;o=o.map(function(w){if(cap)w=w[0].toUpperCase()+w.slice(1);var r=Math.random();cap=false;if(r<.08){w+=".";cap=true}else if(r<.14)w+=",";else if(r<.16){w+="?";cap=true}return w})}return o.join(" ")}
 function draw(){tx.textContent="";sp=[];(lang==="hi"?target.split(/( )/):target.split("")).forEach(function(p){var s=el("span",null,p);tx.appendChild(s);sp.push(s)});upd()}
-function correct(){var v=inp.value,c=0;if(lang==="hi")return align(v.normalize("NFC"),target).filter(function(o){return o.k==="ok"}).length;for(var i=0;i<v.length;i++)if(v[i]===target[i])c++;return c}
-function upd(){var v=inp.value;if(lang==="hi"){var tw=v.normalize("NFC").split(" "),cw=tw.length-1;sp.forEach(function(s,i){var k=i/2,c="";if(i%2===0){if(k<cw)c=tw[k]===s.textContent?"ok":"bad";else if(k===cw)c=s.textContent.indexOf(tw[k])===0?"cur":"cur bad"}s.className=c});var h=sp[cw*2];if(h){var l=parseFloat(getComputedStyle(tx).lineHeight)||33.6;tx.style.transform="translateY("+(-Math.max(0,Math.floor(h.offsetTop/l)-1)*l)+"px)"}return}for(var i=0;i<sp.length;i++){var c="";if(i<v.length)c=v[i]===target[i]?"ok":"bad";if(i===v.length)c+=" cur";sp[i].className=c}var cu=sp[v.length];if(cu){var lh=parseFloat(getComputedStyle(tx).lineHeight)||33.6,row=Math.floor(cu.offsetTop/lh);tx.style.transform="translateY("+(-Math.max(0,row-1)*lh)+"px)"}}
-function reset(g){clearInterval(iv);errs=0;$("#tbar").style.width="0";started=false;over=false;keys=0;right=0;last=0;inp.value="";target=source(Math.max(120,dur*5));draw();tx.style.transform="none";$("#timer").textContent=dur;$("#wpm").textContent="0";$("#acc").textContent="100%";$("#result").hidden=true;$("#game").hidden=false;if(mob()&&!g){hint.hidden=false}else{hint.hidden=document.activeElement===inp;inp.focus()}}
-function start(){started=true;t0=Date.now();iv=setInterval(function(){var left=Math.max(0,dur-Math.floor((Date.now()-t0)/1000));$("#timer").textContent=left;$("#tbar").style.width=(100-left/dur*100)+"%";$("#wpm").textContent=Math.round(correct()/5/Math.max((Date.now()-t0)/6e4,1/60));if(left<=0)finish()},250)}
+function correct(){var v=inp.value,c=0;if(lang==="hi")return align(hin(v),target).filter(function(o){return o.k==="ok"}).length;for(var i=0;i<v.length;i++)if(v[i]===target[i])c++;return c}
+function upd(){var v=inp.value;if(lang==="hi"){var tw=hin(v).split(" "),cw=tw.length-1;sp.forEach(function(s,i){var k=i/2,c="";if(i%2===0){if(k<cw)c=tw[k]===s.textContent?"ok":"bad";else if(k===cw)c=composing||buf||s.textContent.indexOf(tw[k])===0?"cur":"cur bad"}s.className=c});var h=sp[cw*2];if(h){var l=parseFloat(getComputedStyle(tx).lineHeight)||33.6;tx.style.transform="translateY("+(-Math.max(0,Math.floor(h.offsetTop/l)-1)*l)+"px)"}return}for(var i=0;i<sp.length;i++){var c="";if(i<v.length)c=v[i]===target[i]?"ok":"bad";if(i===v.length)c+=" cur";sp[i].className=c}var cu=sp[v.length];if(cu){var lh=parseFloat(getComputedStyle(tx).lineHeight)||33.6,row=Math.floor(cu.offsetTop/lh);tx.style.transform="translateY("+(-Math.max(0,row-1)*lh)+"px)"}}
+function reset(g){clearInterval(iv);errs=0;$("#tbar").style.width="0";started=false;over=false;keys=0;right=0;last=0;inp.value="";target=source(Math.max(120,Math.min(dur,60)*5));if(lang==="hi")target=clean(target);composing=false;$("#hiMsg").textContent="";$("#cText").lang=$("#diff").lang=lang;buf="";$("#hiOpt").hidden=lang!=="hi";hiUi();draw();tx.style.transform="none";$("#timer").textContent=clock(dur);$("#wpm").textContent="0";$("#acc").textContent="100%";$("#result").hidden=true;$("#game").hidden=false;if(mob()&&!g){hint.hidden=false}else{hint.hidden=document.activeElement===inp;inp.focus()}}
+function clock(n){return n<60?n:Math.floor(n/60)+":"+("0"+n%60).slice(-2)}
+/* Hindi live count shabd-dar-shabd: lambe test mein poora align har key par bahut slow hota hai */
+function liveOk(){if(lang!=="hi")return correct();var t=hin(inp.value).split(" "),g=target.split(" "),n=0;t.forEach(function(w,i){var a=Array.from(w),b=Array.from(g[i]||"");a.forEach(function(c,j){if(c===b[j])n++});if(i<t.length-1&&w===g[i])n++});return n}
+function start(){started=true;t0=Date.now();iv=setInterval(function(){var left=Math.max(0,dur-Math.floor((Date.now()-t0)/1000));$("#timer").textContent=clock(left);$("#tbar").style.width=(100-left/dur*100)+"%";$("#wpm").textContent=Math.round(liveOk()/5/Math.max((Date.now()-t0)/6e4,1/60));if(left<=0)finish()},250)}
 function finishEarly(){dur=Math.max(1,Math.round((Date.now()-t0)/1000));finish();dur=parseInt($('#modes [aria-pressed="true"]').dataset.t,10)}
 function finish(){
-  if(over)return;over=true;clearInterval(iv);
+  if(over)return;over=true;clearInterval(iv);inp.blur();
   var A=analyse(dur);report(A);remember2(A);
   if(lang==="hi"||custom){$("#rWpm").textContent=A.net;$("#rAcc").textContent=A.acc+"%";$("#rChars").textContent=A.c.ok;$("#rErr").textContent=A.total;$("#msg").textContent="Saved to your practice history in this browser. It does not affect English rankings, badges or XP.";$("#game").hidden=true;$("#result").hidden=false;$("#again").focus();return}
   var wpm=Math.round(correct()/5/(dur/60)),acc=keys?Math.round(right/keys*100):0,before=unlocked(results()).length,r=results();
@@ -533,8 +550,15 @@ function finish(){
   $("#game").hidden=true;$("#result").hidden=false;$("#again").focus();
 }
 inp.addEventListener("input",function(){
-  if(over||touchOnly())return;
-  if(lang==="hi"){if(!started&&inp.value.length)start();upd();var bad=tx.querySelectorAll(".bad").length;if(bad>errs)beep();errs=bad;if(inp.value.split(" ").length>=target.split(" ").length){if(custom)finishEarly();else{target+=" "+source(60);draw()}}$("#acc").textContent="–";return}
+  if(over)return;
+  if(lang==="hi"){if(!started&&inp.value.length)start();upd();
+    $("#hiMsg").textContent=!custom&&/[a-z]/i.test(inp.value)?"English letters aa rahe hain. Phone par 🌐 dabakar Hindi keyboard chunein.":"";
+    var bad=tx.querySelectorAll(".bad").length;if(bad>errs)beep();errs=bad;
+    var typed=hin(inp.value),tw=typed.split(" "),gw=target.split(" ");
+    $("#acc").textContent=typed?Math.min(100,Math.round(liveOk()/Array.from(typed).length*100))+"%":"100%";
+    if(custom){if(tw.length>gw.length||(tw.length===gw.length&&tw[tw.length-1]===gw[gw.length-1]))finishEarly()}
+    else if(tw.length>=gw.length-5){target+=" "+clean(source(60));draw()}
+    return}
   var v0=inp.value;if(v0.length===last+1){var ch=v0[last];
     if(ch===" "){if(!last||target[last-1]===" "){inp.value=v0.slice(0,-1);return}
       if(target[last]!==" "){var i=target.indexOf(" ",last);if(i<0){inp.value=v0.slice(0,-1);return}inp.value=v0.slice(0,-1)+new Array(i-last+1).join("_")+" "}}
@@ -543,8 +567,47 @@ inp.addEventListener("input",function(){
   if(!started&&inp.value.length)start();
   var n=inp.value.length;for(var i=last;i<n;i++){keys++;if(inp.value[i]===target[i])right++;else beep()}last=n;
   $("#acc").textContent=keys?Math.round(right/keys*100)+"%":"100%";upd();
-  if(n>=target.length){if(custom)finishEarly();else{target+=" "+gen(60);draw()}}
+  if(custom){if(n>=target.length)finishEarly()}else if(n>=target.length-150){target+=" "+gen(60);draw()}
 });
+/* InScript: English keyboard se seedha Hindi. Hindi keyboard on ho to e.key Devanagari hota hai, tab kuch nahi badalte */
+var IS={Digit1:["","ऍ"],Digit2:["","ॅ"],Digit3:["","्र"],Digit4:["","र्"],Digit5:["","ज्ञ"],Digit6:["","त्र"],Digit7:["","क्ष"],Digit8:["","श्र"],Minus:["","ः"],Equal:["ृ","ऋ"]};
+var ROWS=[["QWERTYUIOP[]\\","ौ ै ा ी ू ब ह ग द ज ड ़ ॉ","औ ऐ आ ई ऊ भ ङ घ ध झ ढ ञ ऑ"],["ASDFGHJKL;'","ो े ् ि ु प र क त च ट","ओ ए अ इ उ फ ऱ ख थ छ ठ"],["ZXCVBNM,./","ॆ ं म न व ल स , . य","ऎ ँ ण ऩ ऴ ळ श ष । य़"]];
+var PC={"[":"BracketLeft","]":"BracketRight","\\":"Backslash",";":"Semicolon","'":"Quote",",":"Comma",".":"Period","/":"Slash"};
+ROWS.forEach(function(row){var a=row[1].split(" "),b=row[2].split(" "),line=el("p");line.style.lineHeight="2";
+  row[0].split("").forEach(function(k,i){IS[PC[k]||"Key"+k]=[a[i],b[i]];line.appendChild(el("span","ghost",k+"  "+a[i]+"  ⇧"+b[i])).style.cssText="display:inline-block;margin:2px;padding:2px 8px;white-space:pre"});$("#hiChart").appendChild(line)});
+window.TH_IS=IS;
+inp.addEventListener("keydown",function(e){
+  if(lang!=="hi"||hiMode!=="ins"||over||e.ctrlKey||e.metaKey||e.altKey||!/^[!-~]$/.test(e.key))return;
+  var m=IS[e.code],c=m&&m[e.shiftKey?1:0];if(!c)return;
+  e.preventDefault();inp.setRangeText(c,inp.selectionStart,inp.selectionEnd,"end");inp.dispatchEvent(new Event("input"))});
+/* Phonetic: Roman akshar se Hindi */
+var C={k:"क",kh:"ख",g:"ग",gh:"घ",ch:"च",chh:"छ",Ch:"छ",j:"ज",jh:"झ",T:"ट",Th:"ठ",D:"ड",Dh:"ढ",N:"ण",t:"त",th:"थ",d:"द",dh:"ध",n:"न",p:"प",ph:"फ",f:"फ",b:"ब",bh:"भ",m:"म",y:"य",r:"र",l:"ल",v:"व",w:"व",sh:"श",Sh:"ष",s:"स",h:"ह",ksh:"क्ष",x:"क्ष",tr:"त्र",gy:"ज्ञ",q:"क़",z:"ज़",R:"ड़",Rh:"ढ़"};
+var V={a:["अ",""],aa:["आ","ा"],A:["आ","ा"],i:["इ","ि"],ee:["ई","ी"],ii:["ई","ी"],I:["ई","ी"],u:["उ","ु"],oo:["ऊ","ू"],uu:["ऊ","ू"],U:["ऊ","ू"],Ri:["ऋ","ृ"],e:["ए","े"],ai:["ऐ","ै"],o:["ओ","ो"],au:["औ","ौ"]};
+var X={M:"ं",H:"ः","~":"ँ",".":"।","|":"।"};
+var DIC={};("bharat भारत ek एक vishal विशाल aur और sundar सुंदर desh देश har हर din दिन thoda थोड़ा abhyas अभ्यास karne करने se से gati गति badhti बढ़ती hai है pustakein पुस्तकें hamari हमारी sachchi सच्ची mitra मित्र hoti होती hain हैं samay समय ka का sadupyog सदुपयोग karna करना safalta सफलता ki की kunji कुंजी subah सुबह tazi ताज़ी hawa हवा swasthya स्वास्थ्य ke के liye लिए labhdayak लाभदायक vidyarthi विद्यार्थी ko को dhairya धैर्य lagan लगन padhna पढ़ना chahiye चाहिए hamein हमें paryavaran पर्यावरण raksha रक्षा karni करनी mehnat मेहनत phal फल hamesha हमेशा meetha मीठा hota होता sarkari सरकारी karyalay कार्यालय mein में sabhi सभी patra पत्र dhyan ध्यान likhe लिखे jaate जाते jate जाते gyan ज्ञान baantne बाँटने badhta बढ़ता").split(" ").forEach(function(w,i,a){if(i%2===0)DIC[w]=a[i+1].normalize("NFC")});
+function tr(t){
+  var dot=/[.|]$/.test(t)?"।":"",w=dot?t.slice(0,-1):t;if(DIC.hasOwnProperty(w.toLowerCase()))return DIC[w.toLowerCase()]+dot;
+  var o="",i=0,cons=false;
+  function find(m){for(var n=3;n;n--){var k=t.substr(i,n);if(k.length===n&&m.hasOwnProperty(k))return k}return null}
+  while(i<t.length){var k;
+    if(k=find(V)){o+=V[k][cons?1:0];cons=false}
+    else if(k=find(C)){o+=(cons?"्":"")+C[k];cons=true}
+    else if(X.hasOwnProperty(t[i])){k=t[i];o+=X[k];cons=false}
+    else{var ch=t[i].toLowerCase();if(ch!==t[i]){t=t.slice(0,i)+ch+t.slice(i+1);continue}k=ch;o+=ch;cons=false}
+    i+=k.length}
+  return o.normalize("NFC")}
+function put(){inp.value=base+tr(buf);inp.dispatchEvent(new Event("input"))}
+inp.addEventListener("keydown",function(e){
+  if(lang!=="hi"||hiMode!=="ph"||over)return;
+  if(e.key==="Shift"||e.key==="CapsLock")return;
+  if(inp.value!==base+tr(buf))buf="";
+  if(e.ctrlKey||e.metaKey||e.altKey){buf="";return}
+  if(e.key==="Backspace"&&buf){e.preventDefault();buf=buf.slice(0,-1);put()}
+  else if(/^[A-Za-z~|.]$/.test(e.key)){e.preventDefault();if(!buf)base=inp.value;buf+=e.key;put()}
+  else{buf="";if(e.key==="Enter")upd()}});
+$("#hiMode").addEventListener("change",function(){hiMode=this.value;try{localStorage.setItem("th_hi",hiMode)}catch(e){}reset();inp.focus()});
+inp.addEventListener("compositionstart",function(){composing=true});
+inp.addEventListener("compositionend",function(){composing=false;if(!over&&lang==="hi")upd()});
 inp.addEventListener("paste",function(e){e.preventDefault()});
 inp.addEventListener("focus",function(){hint.hidden=true;if(mob())setTimeout(function(){box.scrollIntoView({block:"center",behavior:"smooth"})},350)});
 inp.addEventListener("blur",function(){if(!over&&!started)hint.hidden=false});
@@ -566,8 +629,6 @@ $$("#dev button").forEach(function(b){b.addEventListener("click",function(){devP
 if(mq.addEventListener)mq.addEventListener("change",applyDev);else if(mq.addListener)mq.addListener(applyDev);
 applyDev();
 updateNav();route();reset();
-function kb(){var t=touchOnly();$("#nokb").hidden=!t;$("#v-test").querySelector("#game").style.display=t?"none":"";inp.disabled=t}
-kb();
 $$("#langs button").forEach(function(b){b.addEventListener("click",function(){lang=b.dataset.l;custom=null;inp.lang=tx.lang=lang;$$("#langs button").forEach(function(x){x.setAttribute("aria-pressed",x===b)});$("#pun").hidden=lang==="hi";reset();inp.focus()})});
 $("#custBtn").addEventListener("click",function(){$("#cust").hidden=!$("#cust").hidden});
 $("#cFile").addEventListener("change",function(){var f=this.files[0];if(!f)return;$("#cErr").textContent="Reading…";readFile(f).then(function(t){$("#cText").value=t.slice(0,5000);$("#cErr").textContent="";if(!$("#cTitle").value)$("#cTitle").value=f.name.replace(/\.\w+$/,"")}).catch(function(e){$("#cErr").textContent=e.message})});
@@ -660,7 +721,7 @@ $("#reg").addEventListener("submit",async function(e){
   remember(true);
   var res=await sb.auth.signUp({email:g("email"),password:pw,options:{emailRedirectTo:location.origin+location.pathname,data:{username:u,full_name:g("name"),country:g("country"),lang:g("lang")}}});
   if(res.error)return setErr(f,res.error.status===429?"Abhi email limit lag gayi hai. Thodi der baad dobara try karein.":/database error/i.test(res.error.message)?"Account could not be created. Try a different username.":res.error.message);
-  if(!res.data.session){otpType="signup";otpTo=g("email");wait60();otpMsg("We emailed you a code. Enter it here to confirm your account.");$("#otp").scrollIntoView();return}
+  if(!res.data.session){otpType="signup";otpTo=g("email");wait60();otpMsg("We emailed you a code. Enter it here to confirm your account.");$('#tabs [data-f="otp"]').click();$("#otp").scrollIntoView();return}
   f.reset();await finishLogin("#start");
   }finally{btn.disabled=false;btn.textContent="Create account"}
 });
@@ -672,7 +733,7 @@ async function finishLogin(dest){
     var r=await chk(sb.from("profiles").update({username:m.username,full_name:m.full_name,country:m.country}).eq("id",au.id));
     if(!r.error)await sb.auth.updateUser({data:{synced:true}});
   }
-  await pull();if(over)reset();location.hash=dest;
+  await pull();if(over)reset();if(me)location.hash=dest;
 }
 
 $("#log").addEventListener("submit",async function(e){
@@ -693,5 +754,6 @@ me=null;updateNav();
 if(sb)pull();
 })();
 </script>
+<script src="exam.js"></script>
 </body>
 </html>
