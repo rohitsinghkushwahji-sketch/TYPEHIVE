@@ -96,13 +96,22 @@ textarea{font:inherit;width:100%;min-height:110px;padding:10px;background:var(--
 #text:lang(hi){line-height:2.5rem}
 html[data-dev=mobile] #text:lang(hi){line-height:2.3rem}
 #modes{flex-wrap:wrap}
+/* mobile menu: PC layout par koi asar nahi */
+#menuBtn{display:none}
+html[data-dev=mobile] header{flex-wrap:wrap;gap:10px}
+html[data-dev=mobile] .brand{flex:1;min-width:0}
+html[data-dev=mobile] #menuBtn{display:block;min-height:44px;white-space:nowrap}
+html[data-dev=mobile] #mainNav{display:none}
+html[data-dev=mobile] #mainNav.open{display:flex;flex-direction:column;overflow:visible;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px}
+html[data-dev=mobile] #mainNav.open a{padding:12px 14px;white-space:normal}
 </style>
 </head>
 <body>
 <main>
 <header>
   <a class="brand" href="#test"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2l12 7v14l-12 7-12-7V9z" fill="var(--accent)"/><path d="M11 12h10M16 12v9" stroke="#17202E" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg><span><b role="heading" aria-level="1">TypeHive</b><small>Learn Faster. Type Smarter.</small></span></a>
-  <nav aria-label="Main"><a href="#test">Typing Test</a><a href="#exam">Govt Exam Prep</a><a href="#badges">Badges</a><a href="#rank">Rankings</a><a href="#dash">Dashboard</a><a href="#acct" id="navAcct">Login / Register</a></nav>
+  <button class="ghost" type="button" id="menuBtn" aria-controls="mainNav" aria-expanded="false">☰ Menu</button>
+  <nav aria-label="Main" id="mainNav"><a href="#test">Typing Test</a><a href="#exam">Govt Exam Prep</a><a href="#badges">Badges</a><a href="#rank">Rankings</a><a href="#dash">Dashboard</a><a href="#acct" id="navAcct">Login / Register</a></nav>
 </header>
 
 <p class="err" id="warn" role="alert" hidden>Your browser is blocking storage, so tests, XP and accounts won’t be saved. Turn off private mode or allow site data.</p>
@@ -382,10 +391,11 @@ function plan(body,r){
 
 /* ---------- TypeHive 2.0: Hindi, custom text, analysis ---------- */
 var lang="en",custom=null;
-var HI=["भारत एक विशाल और सुंदर देश है।","हर दिन थोड़ा अभ्यास करने से गति बढ़ती है।","पुस्तकें हमारी सच्ची मित्र होती हैं।","समय का सदुपयोग करना सफलता की कुंजी है।","सुबह की ताज़ी हवा स्वास्थ्य के लिए लाभदायक है।","विद्यार्थी को धैर्य और लगन से पढ़ना चाहिए।","हमें पर्यावरण की रक्षा करनी चाहिए।","मेहनत का फल हमेशा मीठा होता है।","सरकारी कार्यालय में सभी पत्र ध्यान से लिखे जाते हैं।","ज्ञान बाँटने से और बढ़ता है।"];
+var EN=["The sun rises in the east and fills the morning sky with light.","A little practice every day can make you a much faster typist.","Good habits are built slowly, one small step at a time.","Reading books helps us learn new ideas and new words.","The farmer works hard in his field from dawn until evening.","Clean water is precious, so we should never waste it.","A true friend stands beside you when times are difficult.","The train left the station just as we reached the platform.","Trees give us shade, fruit and fresh air to breathe.","Honesty may be hard sometimes, but it earns lasting respect.","The students listened carefully while the teacher explained the lesson.","Regular exercise keeps the body strong and the mind calm.","She opened the window and let the cool breeze enter the room.","Every mistake teaches us something if we are willing to learn.","The market was full of colours, voices and the smell of spices.","Computers have changed the way we study, work and communicate.","Sit straight, relax your shoulders and keep your wrists light.","Look at the screen, not the keyboard, while you are typing.","Accuracy comes first, and speed will follow with steady practice.","The river flows quietly past the village and into the valley.","We should respect our elders and be kind to the young.","A balanced diet includes vegetables, fruits, grains and milk.","The library is a quiet place where curious minds can grow.","Saving a small amount each month can help in an emergency.","Rain brought relief to the farmers after a long, hot summer.","Never share your password or one time code with anyone.","The museum displays old coins, paintings and ancient tools.","Teamwork allows people to finish large tasks in less time.","He planned his day early and completed every important job.","The stars shine brightly over the desert on a clear night.","Learning a new language opens the door to another culture.","Wear a helmet every time you ride a bicycle or a scooter.","The baker prepares fresh bread long before the town wakes up.","Patience and effort can solve problems that seem impossible.","Our constitution gives every citizen important rights and duties.","The office will remain closed on the second Saturday of the month.","Please submit the application form before the last date.","The committee approved the proposal after a detailed discussion.","Candidates must carry a valid photo identity card to the centre.","Public transport reduces traffic and helps to keep the air clean.","Science encourages us to ask questions and test our answers.","The children planted saplings near the school playground.","A warm smile can make a stranger feel welcome.","Mountains covered with snow look beautiful in the winter sun.","Turn off the lights and fans when you leave the room.","The postman delivered a letter that had travelled very far.","Sports teach us to accept both victory and defeat with grace.","Good sleep improves memory, attention and overall health.","The engineer checked the design twice before starting the work.","Success is rarely sudden; it grows from daily discipline."];
+var HI=["स्वच्छता हमारे स्वस्थ जीवन का आधार है।","सूरज पूर्व दिशा से निकलता है।","जल ही जीवन है, इसे व्यर्थ न बहाएँ।","सच्चा मित्र संकट में साथ देता है।","पेड़ हमें छाया, फल और शुद्ध हवा देते हैं।","नियमित व्यायाम से शरीर मजबूत रहता है।","किसान दिन भर खेत में परिश्रम करता है।","हमें अपने बड़ों का आदर करना चाहिए।","अच्छी आदतें धीरे धीरे बनती हैं।","गलतियों से सीखकर आगे बढ़ना चाहिए।","पुस्तकालय में शांति से पढ़ाई की जाती है।","वर्षा से खेतों में हरियाली छा जाती है।","ईमानदारी सबसे अच्छी नीति मानी जाती है।","टंकण करते समय कमर सीधी रखें।","पहले शुद्धता पर ध्यान दें, गति अपने आप आएगी।","संतुलित भोजन से हम निरोग रहते हैं।","बच्चे मैदान में खुशी से खेल रहे हैं।","विज्ञान ने हमारा जीवन आसान बनाया है।","हिमालय भारत के उत्तर में स्थित है।","गंगा हमारे देश की प्रसिद्ध नदी है।","मोर भारत का राष्ट्रीय पक्षी है।","कमल हमारा राष्ट्रीय फूल है।","अनुशासन के बिना सफलता कठिन है।","हर नागरिक को मतदान करना चाहिए।","अपना पासवर्ड किसी को न बताएँ।","सड़क पार करते समय सावधानी रखें।","धैर्य से हर समस्या का हल मिलता है।","सुबह जल्दी उठना लाभदायक होता है।","माता पिता हमारे पहले गुरु होते हैं।","खेल से मन प्रसन्न रहता है।","कंप्यूटर आज हर कार्यालय की जरूरत है।","आवेदन पत्र अंतिम तिथि से पहले जमा करें।","बैठक सोमवार को सुबह आयोजित की जाएगी।","सभी कर्मचारी समय पर कार्यालय पहुँचें।","परीक्षा केंद्र पर पहचान पत्र साथ लाएँ।","बचत का पैसा कठिन समय में काम आता है।","मीठी वाणी सबका मन जीत लेती है।","एकता में बहुत बड़ी शक्ति होती है।","प्रकृति हमें देना सिखाती है।","रात के आकाश में तारे चमकते हैं।","अभ्यास करने वाला कभी पीछे नहीं रहता।","नई भाषा सीखने से ज्ञान बढ़ता है।","बिजली बचाना हम सबकी जिम्मेदारी है।","गाँव का जीवन सरल और शांत होता है।","शहर में दिन भर चहल पहल रहती है।","डाकिया घर घर जाकर पत्र बाँटता है।","शिक्षक हमें सही रास्ता दिखाते हैं।","अच्छी नींद से याददाश्त बेहतर होती है।","आज का काम कल पर मत टालो।","छोटे कदम भी हमें मंजिल तक पहुँचाते हैं।","भारत एक विशाल और सुंदर देश है।","हर दिन थोड़ा अभ्यास करने से गति बढ़ती है।","पुस्तकें हमारी सच्ची मित्र होती हैं।","समय का सदुपयोग करना सफलता की कुंजी है।","सुबह की ताज़ी हवा स्वास्थ्य के लिए लाभदायक है।","विद्यार्थी को धैर्य और लगन से पढ़ना चाहिए।","हमें पर्यावरण की रक्षा करनी चाहिए।","मेहनत का फल हमेशा मीठा होता है।","सरकारी कार्यालय में सभी पत्र ध्यान से लिखे जाते हैं।","ज्ञान बाँटने से और बढ़ता है।"];
 function source(n){
   if(custom)return custom.text;
-  if(lang==="en")return gen(n);
+  if(lang==="en")return passages(n);
   var o=[];while(o.join(" ").length<n*5)o.push(HI[Math.floor(Math.random()*HI.length)]);return o.join(" ").normalize("NFC")}
 /* phone keyboards ke farq (zero-width, |, full stop, double space) ko galti na maanein */
 function clean(v){return v.normalize("NFC").replace(/[\u200B-\u200D\uFEFF]/g,"")}
@@ -538,6 +548,9 @@ window.addEventListener("hashchange",route);
 var W="the of and to in is you that it he was for on are as with his they at be this from have or by one had not but what all were when we there can an your which their said if do will each about how up out them then she many some so these would other into has more her two like him see time could no make than first been its who now people my made over did down only way find use may water long little very after words called just where most know get through back much before go good new write our me man too any day same right look think also around another came come work three word must because does part even place well such here take why help put different away again off went old number great tell men say small every found still between name should home big give air line set own under read last never us left end along while might next sound below saw something thought both few those always looked show large often together asked house world going want school important until form food keep children feet land side without boy once animal life enough took sometimes four head above kind began almost live page got earth need far hand high year mother light country father let night picture being study second soon story since white ever paper hard near sentence better best across during today however sure knew try told young sun thing whole hear example heard several change answer room sea against top turned learn point city play toward five using himself usually money seen car morning".split(" ");
 var box=$("#box"),tx=$("#text"),inp=$("#in"),hint=$("#hint"),dur=60,target="",sp=[],started=false,over=false,iv=null,t0=0,keys=0,right=0,last=0;
 var punct=false;
+/* poore sentences; Punctuation off ho to chhote akshar aur bina chinh ke */
+var deck=[];
+function passages(n){var o=[],len=0;while(len<n*5){if(!deck.length)deck=EN.slice().sort(function(){return Math.random()-.5});var t=deck.pop();if(!punct)t=t.toLowerCase().replace(/[.,;?!]/g,"");o.push(t);len+=t.length+1}return o.join(" ")}
 function gen(n){var o=[],p="";for(var i=0;i<n;i++){var w;do{w=W[Math.floor(Math.random()*W.length)]}while(w===p);o.push(w);p=w}if(punct){var cap=true;o=o.map(function(w){if(cap)w=w[0].toUpperCase()+w.slice(1);var r=Math.random();cap=false;if(r<.08){w+=".";cap=true}else if(r<.14)w+=",";else if(r<.16){w+="?";cap=true}return w})}return o.join(" ")}
 function draw(){tx.textContent="";sp=[];(lang==="hi"?target.split(/( )/):target.split("")).forEach(function(p){var s=el("span",null,p);tx.appendChild(s);sp.push(s)});upd()}
 function correct(){var v=inp.value,c=0;if(lang==="hi")return align(hin(v),target).filter(function(o){return o.k==="ok"}).length;for(var i=0;i<v.length;i++)if(v[i]===target[i])c++;return c}
@@ -766,5 +779,15 @@ if(sb)pull();
 })();
 </script>
 <script src="exam.js"></script>
+<script>
+(function(){
+  var b=document.getElementById("menuBtn"),n=document.getElementById("mainNav");
+  function set(o){n.classList.toggle("open",o);b.setAttribute("aria-expanded",o);b.textContent=o?"✕ Close":"☰ Menu"}
+  b.addEventListener("click",function(){set(!n.classList.contains("open"))});
+  n.addEventListener("click",function(e){if(e.target.closest("a"))set(false)});
+  window.addEventListener("hashchange",function(){set(false)});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")set(false)});
+})();
+</script>
 </body>
 </html>
